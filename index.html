@@ -755,6 +755,8 @@ const tglMedan=k=>String(S[k]||'').replace(/^\s*medan\s*,?\s*(tanggal\s*:?\s*)?/
 const tempatTgl=k=>`<div style="margin-left:auto;width:min(300px,100%);display:flex;align-items:center;gap:6px"><span style="white-space:nowrap">Medan,</span><input class="nm" data-k="${esc(k)}" value="${esc(tglMedan(k))}" placeholder="ketik tanggal" aria-label="Tanggal berita acara" style="flex:1;min-width:0"></div>`;
 // nama Kepala Bengkel terisi otomatis; bisa diganti dengan mengetik nama lain
 const KEPALA_BENGKEL='Hardi';
+// khusus Berita Acara: nama ditampilkan dengan huruf depan kapital; kata yang sudah campuran huruf dibiarkan. Data tersimpan tidak diubah.
+const rapi=n=>String(n||'').trim().replace(/\S+/g,w=>w===w.toUpperCase()||w===w.toLowerCase()?w.toLowerCase().replace(/(^|[.\-(\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):w);
 const namaTtd=(l,r)=>S['h|'+l.name+'|'+r+pk(l)]||(r==='PETUGAS GUDANG BAHAN'?KEPALA_BENGKEL:'');
 const judulTtd=r=>r==='PETUGAS GUDANG BAHAN'?'KEPALA BENGKEL':r;
 const samePeriod=()=>D.every(l=>l.period===D[0].period);
@@ -806,9 +808,9 @@ function specLaporan(l){const t=[3,4,5,6,7,8,9,10].map(i=>sum(l.rows,r=>r[i]));
   body:l.rows.map((r,i)=>[i+1,r[0],r[1],r[2],...r.slice(3,11),'','',r[9]+' Packing']),foot:[H('Grand Total:',4),...t,'','',t[6]+' Packing']}]}}
 // nama tanda tangan berita acara mengikuti laporan HPS tab yang sama (bisa ditimpa dengan mengetik)
 const DARI_HPS={'Petugas THS':'TEKNISI HPS','Koordinator HPS':'KOORDINATOR HPS','Warehouse Sparepart':'PARTMAN','Kepala Bengkel':'PETUGAS GUDANG BAHAN'};
-const namaBA=(awalan,l,role)=>String(S[awalan+'|'+l.name+'|'+role+pk(l)]||'').trim()||(DARI_HPS[role]?String(namaTtd(l,DARI_HPS[role])).trim():'');
+const namaBA=(awalan,l,role)=>rapi(S[awalan+'|'+l.name+'|'+role+pk(l)])||(DARI_HPS[role]?rapi(namaTtd(l,DARI_HPS[role])):'');
 const isianBA=(awalan,l,role)=>`<input class="nm" data-k="${esc(awalan+'|'+l.name+'|'+role+pk(l))}" value="${esc(namaBA(awalan,l,role))}" placeholder="ketik nama">`;
-const auditor=(awalan,l)=>['Internal Audit','Internal Audit 2'].map(r=>String(val(awalan+'|'+l.name+'|'+r+pk(l))).trim()).filter(Boolean);
+const auditor=(awalan,l)=>['Internal Audit','Internal Audit 2'].map(r=>rapi(val(awalan+'|'+l.name+'|'+r+pk(l)))).filter(Boolean);
 // baris tanda tangan dengan 2 auditor: lima kolom sama lebar; cols = pembagian sel di Excel
 const limaKolom=(baris,cols)=>Object.assign(baris,{rata:true,cols});
 function barisSerah(l){const a=auditor('stn',l),r=SIGN_ST.map(([head,role])=>({head,role,name:role==='Internal Audit'?a[0]||'':namaBA('stn',l,role)}));
