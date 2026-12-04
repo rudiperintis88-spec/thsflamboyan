@@ -56,7 +56,7 @@ input{font:inherit;border:0;background:transparent;width:100%}
 input.q{background:#fff2cc;text-align:right;min-width:64px;border-radius:4px;padding:2px 4px}input.nm{text-align:center;border-bottom:1px dotted #666}
 .minus{color:#c00;font-weight:bold}.plus{color:#b36b00;font-weight:bold}
 .bar{background:#2749d6;height:12px;border-radius:6px}a{color:#2749d6;cursor:pointer;font-weight:600}
-.sig{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center;margin-top:18px}.sig .sp{height:60px}
+.sig{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center;margin-top:18px}.sig .sp{height:60px}.sig .dua{width:calc(200% + 18px)}
 .box td{text-align:center;width:25%}.box .sp td{height:80px}.note{color:#6b7079;font-size:12px}
 </style></head><body class="terkunci">
 <div id="login"><form id="fl" autocomplete="off"><h1>THS Flamboyan</h1>
@@ -730,14 +730,14 @@ function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${field('
  <p>${TUTUP.st}</p><div style="margin-left:auto;width:260px">${field('std|'+l.name+pk(l),'Medan, tanggal ...')}</div>
  <div class="sig">${SIGN_ST.map(sg).join('')}</div>`}
 function opname(l){if(jenis(l)==='st')return serah(l);const x=stat(l);
- const sg=(h,role)=>`<div>${h||'&nbsp;'}<div class="sp"></div>${field('n|'+l.name+'|'+role+pk(l),'ketik nama')}<div>(${role})</div></div>`;
+ const sg=(h,role,dua)=>`<div><div${dua?' class="dua"':''}>${h||'&nbsp;'}</div><div class="sp"></div>${field('n|'+l.name+'|'+role+pk(l),'ketik nama')}<div>(${role})</div></div>`;
  return pilih(l)+kop(l,l.name.startsWith('BK')?l.name:l.label,'BERITA ACARA STOCK OPNAME')+`<table><thead><tr><th rowspan="2">No.</th><th rowspan="2">Kode Barang</th><th rowspan="2">Nama Barang</th><th rowspan="2">Unit</th><th colspan="3">Saldo Akhir</th><th colspan="2">Hasil Opname</th></tr><tr><th>Qty</th><th>Harga Satuan</th><th>Jumlah</th><th>Qty</th><th>Selisih</th></tr></thead>
  <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${f(r[9])}</td><td${tanda(r)}>${f(harga(r))}</td><td class="n">${f(r[10])}</td><td style="width:80px"><input type="number" min="0" step="1" class="q" data-k="${esc(qk(l,r[0]))}" data-i="${i}" value="${esc(S[qk(l,r[0])])}"></td><td class="n" id="s${i}"></td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="4" class="c">Grand Total:</td><td class="n">${f(sum(l.rows,r=>r[9]))}</td><td class="n">${f(sum(l.rows,harga))}</td><td class="n">${f(sum(l.rows,r=>r[10]))}</td><td class="n" id="tq"></td><td class="n" id="ts"></td></tr></tfoot></table>
  <p class="note">Isi kolom kuning dengan hasil hitung fisik. Selisih = fisik - sistem (minus berarti kurang).</p>
  <p>${TUTUP.so}</p>
  <div style="margin-left:auto;width:260px">${field('d|'+l.name+pk(l),'Medan, tanggal ...')}</div>
- <div class="sig">${sg('Diaudit Oleh :','Internal Audit')}${sg('Diketahui Oleh :','Kepala Bengkel')}${sg('','Administrasi Head')}${sg('Diterima Oleh :','Petugas THS')}${sg('Diperiksa Oleh :','Warehouse Material')}${sg('','Warehouse Sparepart')}<div></div>${sg('','Koordinator HPS')}</div>`}
+ <div class="sig">${sg('Diaudit Oleh :','Internal Audit')}${sg('Diketahui Oleh :','Kepala Bengkel',true)}${sg('','Administrasi Head')}${sg('Diterima Oleh :','Petugas THS')}${sg('Diperiksa Oleh :','Warehouse Material',true)}${sg('','Warehouse Sparepart')}<div></div>${sg('','Koordinator HPS')}</div>`}
 function upd(l){if(jenis(l)==='st'){const a=stData(l);a.forEach((x,i)=>{const c=$('s'+i);if(!c)return;c.textContent=x.d===null?'':f(x.d);c.className='n'+(x.d<0?' minus':x.d>0?' plus':'')});
   const isi=a.filter(x=>x.q!==null);$('tq').textContent=isi.length?f(sum(isi,x=>x.q)):'';$('ts').textContent=isi.length?f(sum(isi,x=>x.d)):'';return}l.rows.forEach((r,i)=>{const q=qty(l,r),c=$('s'+i);if(!c)return;const d=q===null?null:q-r[9];c.textContent=d===null?'':f(d);c.className='n'+(d<0?' minus':d>0?' plus':'')});
  const x=stat(l);$('tq').textContent=x.done?f(x.fis):'';$('ts').textContent=x.done?f(x.sq):''}
@@ -808,14 +808,14 @@ function specSerah(l){const a=stData(l),isi=a.filter(x=>x.q!==null),alasan=val('
  date:val('std|'+l.name+pk(l))||'Medan, ......................... 2026',cols:[[1,2],[3,3],[4,6],[7,9]],
  signs:[SIGN_ST.map(([head,role])=>({head,role,name:val('stn|'+l.name+'|'+role+pk(l))}))]}}
 function specOpname(l){if(jenis(l)==='st')return specSerah(l);const x=stat(l);
- const sg=(head,role)=>({head,role,name:val('n|'+l.name+'|'+role+pk(l))});
+ const sg=(head,role,dua)=>({head,role,dua,name:val('n|'+l.name+'|'+role+pk(l))});
  return{sheet:'Opname',land:false,title:['BERITA ACARA STOCK OPNAME',l.period],label:l.name.startsWith('BK')?l.name:l.label,widths:[5,19,34,6,7,13,14,8,9],
  blocks:[{head:[[H('No.',1,2),H('Kode Barang',1,2),H('Nama Barang',1,2),H('Unit',1,2),H('Saldo Akhir',3),H('Hasil Opname',2)],['Qty','Harga Satuan','Jumlah','Qty','Selisih']],
   body:l.rows.map((r,i)=>{const q=qty(l,r);return[i+1,r[0],r[1],r[2],r[9],harga(r),r[10],q===null?'':q,q===null?'':q-r[9]]}),
   foot:[H('Grand Total:',4),sum(l.rows,r=>r[9]),sum(l.rows,harga),sum(l.rows,r=>r[10]),x.done?x.fis:'',x.done?x.sq:'']}],
  note:TUTUP.so+' '+(x.done<x.n?` (Dihitung ${x.done} dari ${x.n} item.)`:''),
  date:val('d|'+l.name+pk(l))||'Medan, ......................... 2026',cols:[[1,2],[3,3],[4,6],[7,9]],
- signs:[[sg('Diaudit Oleh :','Internal Audit'),sg('Diketahui Oleh :','Kepala Bengkel'),sg('','Administrasi Head'),sg('Diterima Oleh :','Petugas THS')],[sg('Diperiksa Oleh :','Warehouse Material'),sg('','Warehouse Sparepart'),null,sg('','Koordinator HPS')]]}}
+ signs:[[sg('Diaudit Oleh :','Internal Audit'),sg('Diketahui Oleh :','Kepala Bengkel',true),sg('','Administrasi Head'),sg('Diterima Oleh :','Petugas THS')],[sg('Diperiksa Oleh :','Warehouse Material',true),sg('','Warehouse Sparepart'),null,sg('','Koordinator HPS')]]}}
 function specHPS(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpperCase();
  const bl=(caption,rows)=>({caption,green:true,head:[['No','Part Number','Part Name','Qty','Price','Type']],body:rows.map((r,i)=>[i+1,r[0],r[1],r[2],hargaHps(l,r),tipe(r)])});
  return{sheet:'HPS',land:false,title:[],label:'',kop:false,widths:[5,21,36,7,16,28],
@@ -862,7 +862,7 @@ function halaman(doc,sp){
  const span=c=>{const x=a=>M+sum(sp.widths.slice(0,a),w=>w)/total*(W-2*M);return[x(c[0]-1),x(c[1])]};
  if(sp.note){need(70);doc.setFontSize(8);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(sp.note,W-2*M);doc.text(t,M,y);y+=t.length*4+2;
   text(sp.date,W-M,8,false,'right');y+=6;
-  sp.signs.forEach(row=>{need(28);const y0=y;row.forEach((s,i)=>{if(!s)return;const[a,b]=span(sp.cols[i]),m=(a+b)/2;y=y0;text(s.head,m,8,false,'center');y=y0+18;text('( '+(s.name||'......................')+' )',m,8,false,'center');y+=4;text(s.role,m,8,false,'center')});y=y0+29})}
+  sp.signs.forEach(row=>{need(28);const y0=y;row.forEach((s,i)=>{if(!s)return;const[a,b]=span(sp.cols[i]),m=(a+b)/2;y=y0;let mj=m;if(s.dua){const[c,d]=span(sp.cols[i+1]);mj=(m+(c+d)/2)/2}text(s.head,mj,8,false,'center');y=y0+18;text('( '+(s.name||'......................')+' )',m,8,false,'center');y+=4;text(s.role,m,8,false,'center')});y=y0+29})}
  if(sp.boxed){need(36);sp.signs[0].forEach((s,i)=>{const[a,b]=span(sp.cols[i]),y0=y;doc.setLineWidth(.15);doc.rect(a,y0,b-a,6);doc.rect(a,y0+6,b-a,18);doc.rect(a,y0+24,b-a,6);
    y=y0+4;text(s.head,(a+b)/2,7.5,true,'center');y=y0+28;text(s.name,(a+b)/2,7.5,true,'center');y=y0});y+=34;text(sp.after,W-M,7.5,false,'right')}}
 function addSheet(wb,sp,name){
@@ -892,7 +892,7 @@ function addSheet(wb,sp,name){
   r++});
  const g=(i)=>sp.cols[i];
  if(sp.note){put(r,1,n,sp.note,{wrap:true});ws.getRow(r).height=sp.sheet==='SerahTerima'?80:30;r+=2;put(r,g(2)[0],n,sp.date,{align:'center'});r+=2;
-  sp.signs.forEach(row=>{row.forEach((s,i)=>{if(!s)return;const[a,b]=g(i);if(s.head)put(r,a,b,s.head,{align:'center'});put(r+4,a,b,'( '+(s.name||'.........................')+' )',{align:'center'});put(r+5,a,b,s.role,{align:'center'})});r+=8})}
+  sp.signs.forEach(row=>{row.forEach((s,i)=>{if(!s)return;const[a,b]=g(i);if(s.head)put(r,a,s.dua?g(i+1)[1]:b,s.head,{align:'center'});put(r+4,a,b,'( '+(s.name||'.........................')+' )',{align:'center'});put(r+5,a,b,s.role,{align:'center'})});r+=8})}
  if(sp.boxed){sp.signs[0].forEach((s,i)=>{const[a,b]=g(i);put(r,a,b,s.head,{box:true,bold:true,align:'center'});put(r+1,a,b,null,{box:true,r2:r+4});put(r+5,a,b,s.name||null,{box:true,bold:true,align:'center'})});
   put(r+6,5,n,sp.after,{align:'right'})}}
 async function exportExcel(){const wb=new ExcelJS.Workbook();
