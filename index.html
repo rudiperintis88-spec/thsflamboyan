@@ -720,7 +720,7 @@ function isiQty(isi){const l=D[loc];if(peran!=='master'||!l)return;
  if(sudah&&!confirm(sudah+' isian qty '+l.name+' yang sudah ada akan '+(isi?'diganti sesuai sistem':'dihapus')+'. Lanjutkan?'))return;
  ubah.forEach(r=>{S[key(r)]=nilai(r);save(key(r))});render()}
 const stData=l=>l.rows.map(r=>{const v=S[stk(l,'q',r[0])],q=v===undefined||v===''?null:Number(v);return{r,q,d:q===null?null:q-r[9],kondisi:S[stk(l,'k',r[0])]||'',ket:S[stk(l,'t',r[0])]||''}});
-function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${field('stn|'+l.name+'|'+role+pk(l),'ketik nama')}<div>(${role})</div></div>`;
+function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${isianBA('stn',l,role)}${role==='Internal Audit'?field('stn|'+l.name+'|Internal Audit 2'+pk(l),'ketik nama auditor ke-2 (jika ada)'):''}<div>(${role})</div></div>`;
  const txt=(k,i)=>`<input data-k="${esc(k)}" value="${esc(S[k])}">`;
  return pilih(l)+kop(l,l.name.startsWith('BK')?l.name:l.label,'BERITA ACARA SERAH TERIMA')+`<table><thead><tr><th>No.</th><th>Kode Barang</th><th>Nama Barang</th><th>Unit</th><th>Qty Sistem</th><th>Qty Diserahkan</th><th>Selisih</th><th>Kondisi</th><th>Keterangan</th></tr></thead>
  <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${f(r[9])}</td><td style="width:90px"><input type="number" min="0" step="1" class="q" data-i="${i}" data-k="${esc(stk(l,'q',r[0]))}" value="${esc(S[stk(l,'q',r[0])])}"></td><td class="n" id="s${i}"></td><td style="min-width:90px">${txt(stk(l,'k',r[0]))}</td><td style="min-width:140px">${txt(stk(l,'t',r[0]))}</td></tr>`).join('')}</tbody>
@@ -729,7 +729,7 @@ function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${field('
  <p>${TUTUP.st}</p>${tempatTgl('std|'+l.name+pk(l))}
  <div class="sig">${SIGN_ST.map(sg).join('')}</div>`}
 function opname(l){if(jenis(l)==='st')return serah(l);const x=stat(l);
- const sg=(h,role,dua)=>`<div><div${dua?' class="dua"':''}>${h||'&nbsp;'}</div><div class="sp"></div>${field('n|'+l.name+'|'+role+pk(l),'ketik nama')}<div>(${role})</div></div>`;
+ const sg=(h,role,dua)=>`<div><div${dua?' class="dua"':''}>${h||'&nbsp;'}</div><div class="sp"></div>${isianBA('n',l,role)}${role==='Internal Audit'?field('n|'+l.name+'|Internal Audit 2'+pk(l),'ketik nama auditor ke-2 (jika ada)'):''}<div>(${role})</div></div>`;
  return pilih(l)+kop(l,l.name.startsWith('BK')?l.name:l.label,'BERITA ACARA STOCK OPNAME')+`<table><thead><tr><th rowspan="2">No.</th><th rowspan="2">Kode Barang</th><th rowspan="2">Nama Barang</th><th rowspan="2">Unit</th><th colspan="3">Saldo Akhir</th><th colspan="2">Hasil Opname</th></tr><tr><th>Qty</th><th>Harga Satuan</th><th>Jumlah</th><th>Qty</th><th>Selisih</th></tr></thead>
  <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${f(r[9])}</td><td${tanda(r)}>${f(harga(r))}</td><td class="n">${f(r[10])}</td><td style="width:80px"><input type="number" min="0" step="1" class="q" data-k="${esc(qk(l,r[0]))}" data-i="${i}" value="${esc(S[qk(l,r[0])])}"></td><td class="n" id="s${i}"></td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="4" class="c">Grand Total:</td><td class="n">${f(sum(l.rows,r=>r[9]))}</td><td class="n">${f(sum(l.rows,harga))}</td><td class="n">${f(sum(l.rows,r=>r[10]))}</td><td class="n" id="tq"></td><td class="n" id="ts"></td></tr></tfoot></table>
@@ -804,6 +804,20 @@ function specLaporan(l){const t=[3,4,5,6,7,8,9,10].map(i=>sum(l.rows,r=>r[i]));
  return{sheet:'Laporan',land:true,title:['LAPORAN STOCK',l.period],label:l.label,widths:[5,19,34,6,7,13,7,11,7,11,7,13,7,10,13],
  blocks:[{head:[[H('No.',1,2),H('Kode Barang',1,2),H('Nama Barang',1,2),H('Unit',1,2),H('Saldo Awal',2),H('Pemasukan',2),H('Pengeluaran',2),H('Saldo Akhir',2),H('Instransit',2),H('Dus',1,2)],['Qty','Jumlah','Qty','Jumlah','Qty','Jumlah','Qty','Jumlah','Qty','Jumlah']],
   body:l.rows.map((r,i)=>[i+1,r[0],r[1],r[2],...r.slice(3,11),'','',r[9]+' Packing']),foot:[H('Grand Total:',4),...t,'','',t[6]+' Packing']}]}}
+// nama tanda tangan berita acara mengikuti laporan HPS tab yang sama (bisa ditimpa dengan mengetik)
+const DARI_HPS={'Petugas THS':'TEKNISI HPS','Koordinator HPS':'KOORDINATOR HPS','Warehouse Sparepart':'PARTMAN','Kepala Bengkel':'PETUGAS GUDANG BAHAN'};
+const namaBA=(awalan,l,role)=>String(S[awalan+'|'+l.name+'|'+role+pk(l)]||'').trim()||(DARI_HPS[role]?String(namaTtd(l,DARI_HPS[role])).trim():'');
+const isianBA=(awalan,l,role)=>`<input class="nm" data-k="${esc(awalan+'|'+l.name+'|'+role+pk(l))}" value="${esc(namaBA(awalan,l,role))}" placeholder="ketik nama">`;
+const auditor=(awalan,l)=>['Internal Audit','Internal Audit 2'].map(r=>String(val(awalan+'|'+l.name+'|'+r+pk(l))).trim()).filter(Boolean);
+// baris tanda tangan dengan 2 auditor: lima kolom sama lebar; cols = pembagian sel di Excel
+const limaKolom=(baris,cols)=>Object.assign(baris,{rata:true,cols});
+function barisSerah(l){const a=auditor('stn',l),r=SIGN_ST.map(([head,role])=>({head,role,name:role==='Internal Audit'?a[0]||'':namaBA('stn',l,role)}));
+ if(a.length<2)return r;const i=r.findIndex(x=>x.role==='Internal Audit');r[i].dua=true;r.splice(i+1,0,{head:'',role:'Internal Audit',name:a[1]});
+ return limaKolom(r,[[1,2],[3,3],[4,6],[7,8],[9,9]])}
+function barisOpname(l){const a=auditor('n',l),sg=(head,role,dua)=>({head,role,dua,name:namaBA('n',l,role)});
+ const r=[{head:'Diaudit Oleh :',role:'Internal Audit',name:a[0]||''},sg('Diketahui Oleh :','Kepala Bengkel',true),sg('','Administrasi Head'),sg('Diterima Oleh :','Petugas THS')];
+ if(a.length<2)return r;r[0].dua=true;r.splice(1,0,{head:'',role:'Internal Audit',name:a[1]});
+ return limaKolom(r,[[1,2],[3,3],[4,6],[7,7],[8,9]])}
 function specSerah(l){const a=stData(l),isi=a.filter(x=>x.q!==null),alasan=val('stx|'+l.name+pk(l));
  return{sheet:'SerahTerima',land:false,judul:true,title:['BERITA ACARA SERAH TERIMA',l.period],label:l.name.startsWith('BK')?l.name:l.label,widths:[5,18,32,6,8,10,8,10,18],
  blocks:[{head:[['No.','Kode Barang','Nama Barang','Unit','Qty Sistem','Qty Diserahkan','Selisih','Kondisi','Keterangan']],
@@ -811,16 +825,16 @@ function specSerah(l){const a=stData(l),isi=a.filter(x=>x.q!==null),alasan=val('
   foot:[H('Grand Total:',4),sum(l.rows,r=>r[9]),isi.length?sum(isi,x=>x.q):'',isi.length?sum(isi,x=>x.d):'','','']}],
  note:'Penjelasan selisih: '+(alasan||'-')+'\n\n'+TUTUP.st+(isi.length<a.length?` (Diisi ${isi.length} dari ${a.length} item.)`:''),
  date:'Medan, '+(tglMedan('std|'+l.name+pk(l))||'......................... 2026'),cols:[[1,2],[3,3],[4,6],[7,9]],
- signs:[SIGN_ST.map(([head,role])=>({head,role,name:val('stn|'+l.name+'|'+role+pk(l))}))]}}
+ signs:[barisSerah(l)]}}
 function specOpname(l){if(jenis(l)==='st')return specSerah(l);const x=stat(l);
- const sg=(head,role,dua)=>({head,role,dua,name:val('n|'+l.name+'|'+role+pk(l))});
+ const sg=(head,role,dua)=>({head,role,dua,name:namaBA('n',l,role)});
  return{sheet:'Opname',land:false,title:['BERITA ACARA STOCK OPNAME',l.period],label:l.name.startsWith('BK')?l.name:l.label,widths:[5,19,34,6,7,13,14,8,9],
  blocks:[{head:[[H('No.',1,2),H('Kode Barang',1,2),H('Nama Barang',1,2),H('Unit',1,2),H('Saldo Akhir',3),H('Hasil Opname',2)],['Qty','Harga Satuan','Jumlah','Qty','Selisih']],
   body:l.rows.map((r,i)=>{const q=qty(l,r);return[i+1,r[0],r[1],r[2],r[9],harga(r),r[10],q===null?'':q,q===null?'':q-r[9]]}),
   foot:[H('Grand Total:',4),sum(l.rows,r=>r[9]),sum(l.rows,harga),sum(l.rows,r=>r[10]),x.done?x.fis:'',x.done?x.sq:'']}],
  note:TUTUP.so+' '+(x.done<x.n?` (Dihitung ${x.done} dari ${x.n} item.)`:''),
  date:'Medan, '+(tglMedan('d|'+l.name+pk(l))||'......................... 2026'),cols:[[1,2],[3,3],[4,6],[7,9]],
- signs:[[sg('Diaudit Oleh :','Internal Audit'),sg('Diketahui Oleh :','Kepala Bengkel',true),sg('','Administrasi Head'),sg('Diterima Oleh :','Petugas THS')],[sg('Diperiksa Oleh :','Warehouse Sparepart',true),sg('','Warehouse Material'),null,sg('','Koordinator HPS')]]}}
+ signs:[barisOpname(l),[sg('Diperiksa Oleh :','Warehouse Sparepart',true),sg('','Warehouse Material'),null,sg('','Koordinator HPS')]]}}
 function specHPS(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpperCase();
  const bl=(caption,rows)=>({caption,green:true,head:[['No','Part Number','Part Name','Qty','Price','Type']],body:rows.map((r,i)=>[i+1,r[0],r[1],r[2],hargaHps(l,r),tipe(r)])});
  return{sheet:'HPS',land:false,title:[],label:'',kop:false,widths:[5,21,36,7,16,28],
@@ -867,7 +881,7 @@ function halaman(doc,sp){
  const span=c=>{const x=a=>M+sum(sp.widths.slice(0,a),w=>w)/total*(W-2*M);return[x(c[0]-1),x(c[1])]};
  if(sp.note){need(70);doc.setFontSize(8);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(sp.note,W-2*M);doc.text(t,M,y);y+=t.length*4+2;
   text(sp.date,W-M,8,false,'right');y+=6;
-  sp.signs.forEach(row=>{need(28);const y0=y;row.forEach((s,i)=>{if(!s)return;const[a,b]=span(sp.cols[i]),m=(a+b)/2;y=y0;let mj=m;if(s.dua){const[c,d]=span(sp.cols[i+1]);mj=(m+(c+d)/2)/2}text(s.head,mj,8,false,'center');y=y0+18;text('( '+(s.name||'......................')+' )',m,8,false,'center');y+=4;text(s.role,m,8,false,'center')});y=y0+29})}
+  sp.signs.forEach(row=>{need(28);const y0=y,lebar=(W-2*M)/row.length,kol=i=>row.rata?[M+i*lebar,M+(i+1)*lebar]:span((row.cols||sp.cols)[i]);row.forEach((s,i)=>{if(!s)return;const[a,b]=kol(i),m=(a+b)/2;y=y0;let mj=m;if(s.dua){const[c,d]=kol(i+1);mj=(m+(c+d)/2)/2}text(s.head,mj,8,false,'center');y=y0+18;text('( '+(s.name||'......................')+' )',m,8,false,'center');y+=4;text(s.role,m,8,false,'center')});y=y0+29})}
  if(sp.boxed){need(36);sp.signs[0].forEach((s,i)=>{const[a,b]=span(sp.cols[i]),y0=y;doc.setLineWidth(.15);doc.rect(a,y0,b-a,6);doc.rect(a,y0+6,b-a,18);doc.rect(a,y0+24,b-a,6);
    y=y0+4;text(s.head,(a+b)/2,7.5,true,'center');y=y0+28;text(s.name,(a+b)/2,7.5,true,'center');y=y0});y+=34;text(sp.after,W-M,7.5,false,'right')}}
 function addSheet(wb,sp,name){
@@ -887,7 +901,7 @@ function addSheet(wb,sp,name){
     for(let a=0;a<o.rowSpan;a++)for(let k=0;k<o.colSpan;k++)used[(r+i+a)+':'+(c+k)]=1;
     put(r+i,c,c+o.colSpan-1,o.content,{r2:r+i+o.rowSpan-1,bold:true,align:'center',box:true,wrap:true,fill:b.green?'FF00FF00':'FFEEF1F5'});c+=o.colSpan})});
   r+=b.head.length;
-  b.body.forEach((row,i)=>{row.forEach((v,j)=>{const c=put(r,j+1,j+1,v===''?null:v,{box:true,fill:b.green&&i%2?'FFCCFFCC':(sp.sheet==='Opname'&&j===7)||(sp.sheet==='SerahTerima'&&j===5)?'FFFFF2CC':undefined});
+  b.body.forEach((row,i)=>{row.forEach((v,j)=>{const c=put(r,j+1,j+1,v===''?null:v,{box:true,fill:b.green&&i%2?'FFCCFFCC':undefined});
      if(typeof v==='number'&&j)c.numFmt=b.green&&j===4?'"Rp "#,##0':'#,##0;-#,##0;"-"'});
    if(sp.sheet==='Opname')ws.getCell(r,9).value={formula:`IF(H${r}="","",H${r}-E${r})`,result:row[8]};
    if(sp.sheet==='SerahTerima')ws.getCell(r,7).value={formula:`IF(F${r}="","",F${r}-E${r})`,result:row[6]};r++});
@@ -897,7 +911,7 @@ function addSheet(wb,sp,name){
   r++});
  const g=(i)=>sp.cols[i];
  if(sp.note){put(r,1,n,sp.note,{wrap:true});ws.getRow(r).height=sp.sheet==='SerahTerima'?80:30;r+=2;put(r,g(2)[0],n,sp.date,{align:'center'});r+=2;
-  sp.signs.forEach(row=>{row.forEach((s,i)=>{if(!s)return;const[a,b]=g(i);if(s.head)put(r,a,s.dua?g(i+1)[1]:b,s.head,{align:'center'});put(r+4,a,b,'( '+(s.name||'.........................')+' )',{align:'center'});put(r+5,a,b,s.role,{align:'center'})});r+=8})}
+  sp.signs.forEach(row=>{const g=i=>(row.cols||sp.cols)[i],kecil=c=>{if(row.cols)c.alignment={horizontal:'center',vertical:'middle',shrinkToFit:true}};row.forEach((s,i)=>{if(!s)return;const[a,b]=g(i);if(s.head)put(r,a,s.dua?g(i+1)[1]:b,s.head,{align:'center'});kecil(put(r+4,a,b,'( '+(s.name||'.........................')+' )',{align:'center'}));kecil(put(r+5,a,b,s.role,{align:'center'}))});r+=8})}
  if(sp.boxed){sp.signs[0].forEach((s,i)=>{const[a,b]=g(i);put(r,a,b,s.head,{box:true,bold:true,align:'center'});put(r+1,a,b,null,{box:true,r2:r+4});put(r+5,a,b,s.name||null,{box:true,bold:true,align:'center'})});
   put(r+6,5,n,sp.after,{align:'right'})}}
 async function exportExcel(){const wb=new ExcelJS.Workbook();
