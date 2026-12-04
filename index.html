@@ -730,8 +730,12 @@ function upd(l){if(jenis(l)==='st'){const a=stData(l);a.forEach((x,i)=>{const c=
 function hps(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpperCase();
  const tb=(title,rows)=>rows.length?`<h2>${title}</h2><table class="hps"><thead><tr>${['No','Part Number','Part Name','Qty','Price','Type'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]}</td><td${l.rows.some(y=>y[0]===r[0]&&berubahHps(l,y))?' class="ubah"':''}><div class="rp"><span>Rp</span><span>${f(hargaHps(l,r))}</span></div></td><td style="min-width:190px"><input data-k="ty|${esc(r[0])}" value="${esc(tipe(r))}" placeholder="ketik type"></td></tr>`).join('')}</tbody></table>`:'';
  const R=['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'];
- return infoHarga(l)+tb('STOCK PART '+t,l.part)+tb('STOCK BAHAN '+t,l.bahan)+`<table class="box" style="margin-top:14px"><tr>${R.map(r=>`<th style="background:#fff">${r}</th>`).join('')}</tr><tr class="sp">${'<td></td>'.repeat(4)}</tr><tr>${R.map(r=>`<td>${field('h|'+l.name+'|'+r+pk(l),'ketik nama','nm upd')}</td>`).join('')}</tr></table><div style="margin-left:auto;width:240px;display:flex;align-items:center;gap:6px"><span style="white-space:nowrap">Update :</span><input class="nm upd" data-k="${esc('u|'+l.name+pk(l))}" value="${esc(tglUpd(l))}" placeholder="ketik tanggal" aria-label="Tanggal update" style="flex:1;min-width:0"></div>${catatanHps(l)?`<p style="text-align:right"><i>${catatanHps(l)}</i></p>`:''}`}
+ return infoHarga(l)+tb('STOCK PART '+t,l.part)+tb('STOCK BAHAN '+t,l.bahan)+`<table class="box" style="margin-top:14px"><tr>${R.map(r=>`<th style="background:#fff">${judulTtd(r)}</th>`).join('')}</tr><tr class="sp">${'<td></td>'.repeat(4)}</tr><tr>${R.map(r=>`<td><input class="nm upd" data-k="${esc('h|'+l.name+'|'+r+pk(l))}" value="${esc(namaTtd(l,r))}" placeholder="ketik nama"></td>`).join('')}</tr></table><div style="margin-left:auto;width:240px;display:flex;align-items:center;gap:6px"><span style="white-space:nowrap">Update :</span><input class="nm upd" data-k="${esc('u|'+l.name+pk(l))}" value="${esc(tglUpd(l))}" placeholder="ketik tanggal" aria-label="Tanggal update" style="flex:1;min-width:0"></div>${catatanHps(l)?`<p style="text-align:right"><i>${catatanHps(l)}</i></p>`:''}`}
 const tglUpd=l=>String(S['u|'+l.name+pk(l)]||'').replace(/^\s*update\s*:?\s*/i,'');
+// nama Kepala Bengkel terisi otomatis; bisa diganti dengan mengetik nama lain
+const KEPALA_BENGKEL='Hardi';
+const namaTtd=(l,r)=>S['h|'+l.name+'|'+r+pk(l)]||(r==='PETUGAS GUDANG BAHAN'?KEPALA_BENGKEL:'');
+const judulTtd=r=>r==='PETUGAS GUDANG BAHAN'?'KEPALA BENGKEL':r;
 const samePeriod=()=>D.every(l=>l.period===D[0].period);
 // judul halaman hanya menampilkan tanggal paling bawah (dd/mm/yyyy); laporan tetap memakai periode lengkap
 const tglBawah=l=>{const m=l.period.match(/s\/d (\d{2}-\w{3}-\d{4})$/);return m?'Per: '+m[1]:l.period};
@@ -786,7 +790,7 @@ function specHPS(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpper
  const bl=(caption,rows)=>({caption,green:true,head:[['No','Part Number','Part Name','Qty','Price','Type']],body:rows.map((r,i)=>[i+1,r[0],r[1],r[2],hargaHps(l,r),tipe(r)])});
  return{sheet:'HPS',land:false,title:[],label:'',kop:false,widths:[5,21,36,7,16,28],
  blocks:[bl('STOCK PART '+t,l.part),...(l.bahan.length?[bl('STOCK BAHAN '+t,l.bahan)]:[])],boxed:true,cols:[[1,2],[3,3],[4,5],[6,6]],
- signs:[['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'].map(r=>({head:r,name:val('h|'+l.name+'|'+r+pk(l))}))],
+ signs:[['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'].map(r=>({head:judulTtd(r),name:namaTtd(l,r)}))],
  after:'Update : '+(tglUpd(l)||'......................... 2026')}}
 const semua=()=>peran==='master'&&$('xs').value==='semua';
 const tabIni=()=>view==='Opname'&&jenis(D[loc])==='st'?'Serah Terima':view;
