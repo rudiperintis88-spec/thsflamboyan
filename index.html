@@ -13,9 +13,9 @@ h1{font:600 28px Fraunces,Georgia,'Times New Roman',serif;margin:0 0 4px}
 #st{display:inline-block;margin-right:8px}#st b{color:#17191f}#st .err{color:#c62828;font-weight:700}
 button,.btn{border:1px solid #dde1e8;background:#eef1f6;color:#17191f;border-radius:10px;padding:10px 16px;cursor:pointer;font:600 14px inherit;font-family:inherit}
 button:disabled{opacity:.5;cursor:wait}
-.tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:18px 0}
+.tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:0 0 14px}
 .tools div{display:flex;gap:8px;flex-wrap:wrap}.sub button{background:#fff;color:#5b606b}.sub button.on{background:#2749d6;border-color:#2749d6;color:#fff}
-.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-bottom:26px}
+.top{margin-top:18px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-bottom:26px}
 @media(max-width:900px){.top{grid-template-columns:1fr}.wrap{padding:0 14px 30px}h1{font-size:22px}}
 .hero{border:1px solid #e2e5ea;border-radius:14px;background:linear-gradient(160deg,#f4f6f9,#fff);padding:36px 44px;color:#5b606b}
 .hero strong{display:block;font:600 52px Fraunces,Georgia,serif;color:#17191f;margin:22px 0 18px;overflow-wrap:anywhere}
@@ -39,7 +39,7 @@ body.terkunci>nav,body.terkunci>.wrap{display:none}
 #masuk{width:100%;height:55px;background:#2b4bd6;border-color:#2b4bd6;color:#fff;font-size:20px}
 #salah{color:#c62828;min-height:20px;margin:12px 0 0}
 .akun{display:flex;justify-content:flex-end;gap:10px;align-items:center;color:#6b7079;padding-top:14px}.akun button{padding:6px 12px}
-body.baca input.q{background:#f1f3f6}body.baca input[data-k]:not(.upd)::placeholder{color:transparent}
+body.baca .tools{padding-top:14px}body.baca input.q{background:#f1f3f6}body.baca input[data-k]:not(.upd)::placeholder{color:transparent}
 #xs{font:inherit;border:1px solid #e2e5ea;border-radius:8px;padding:6px 10px;background:#fff;color:#17191f}body.baca #xs,body.baca #bk,body.baca #rs,body.baca label.btn{display:none}.klik:hover,.klik:focus{border-color:#2749d6;box-shadow:0 4px 14px #2749d633}
 #ov{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}#ov.buka{display:flex}
 #box{background:#fff;border-radius:14px;width:min(1150px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
@@ -48,7 +48,7 @@ body.baca input.q{background:#f1f3f6}body.baca input[data-k]:not(.upd)::placehol
 #mb{overflow:auto;padding:0 20px 16px}#mb th{position:sticky;top:0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 main{border:1px solid #e2e5ea;border-radius:14px;padding:22px;overflow-x:auto}
-html{scrollbar-gutter:stable;overflow-y:scroll}table{border-collapse:collapse;width:100%}table.rata{table-layout:fixed}table.rata th,table.rata td{overflow-wrap:anywhere}table.rata td.n{white-space:normal;overflow-wrap:normal}.sub{min-height:40px}.tools .cari{flex:1;min-width:230px;align-items:center;flex-wrap:nowrap}#cari{max-width:420px;border:1px solid #dde1e8;border-radius:10px;padding:9px 12px;background:#fff}#cari:focus{outline:2px solid #2749d6}#hasil{color:#6b7079;font-size:12px}th,td{border:1px solid #d8dce3;padding:6px 9px}th{background:#f4f6f9;text-align:center;font-weight:600}
+html{scrollbar-gutter:stable;overflow-y:scroll}table{border-collapse:collapse;width:100%}table.rata{table-layout:fixed;font-size:13px}table.rata th,table.rata td{overflow-wrap:anywhere}table.rata td.n{white-space:nowrap;overflow-wrap:normal}table.rata th{overflow-wrap:normal}table.rata tbody td:not(:nth-child(3)){white-space:nowrap}table.rata th,table.rata td{padding-left:6px;padding-right:6px}.sub{min-height:40px}.tools .cari{flex:1;min-width:230px;align-items:center;flex-wrap:nowrap}#cari{max-width:420px;border:1px solid #dde1e8;border-radius:10px;padding:9px 12px;background:#fff}#cari:focus{outline:2px solid #2749d6}#hasil{color:#6b7079;font-size:12px}th,td{border:1px solid #d8dce3;padding:6px 9px}th{background:#f4f6f9;text-align:center;font-weight:600}
 td.n{text-align:right;white-space:nowrap}td.c{text-align:center}tfoot td{font-weight:700;background:#f8f9fb}
 .hps th{background:#0f0}.hps tbody tr:nth-child(even){background:#cfc}.hps td.ubah{background:#ffe08a}.rp{display:flex;justify-content:space-between;gap:8px}
 h2,h3{text-align:center;margin:6px 0}
@@ -66,9 +66,8 @@ input.q{background:#fff2cc;text-align:right;min-width:64px;border-radius:4px;pad
 <nav id="nav"></nav><div class="wrap">
 <div class="head"><div><h1 id="title"></h1><div id="per"></div></div>
 <div class="right"><div class="sink"><span class="ik" aria-hidden="true"></span><span id="st"></span><button id="rl"><span class="ik" aria-hidden="true"></span>Refresh</button></div><div id="sk" style="margin-top:8px"></div></div></div>
-<div class="tools"><div class="sub" id="sub"></div><div class="cari"><input id="cari" type="search" placeholder="Cari kode atau nama barang..." aria-label="Pencarian"><span id="hasil"></span></div><div><select id="xs" aria-label="Pilihan export"><option value="ini">Tab ini saja</option><option value="induk">Semua tab</option><option value="semua">Semua tab induk (semua data)</option></select><button id="xp">Export PDF</button><button id="xx">Export Excel</button></div></div>
-<div id="ov"><div id="box" role="dialog" aria-modal="true"><div class="mh"><b id="mj"></b><button id="mx">Tutup &#10005;</button></div><div class="mt" id="mt"></div><div id="mb"></div></div></div>
-<div id="top"></div><main id="main"></main></div>
+<div id="top"></div><div class="tools"><div class="sub" id="sub"></div><div class="cari"><input id="cari" type="search" placeholder="Cari kode atau nama barang..." aria-label="Pencarian"><span id="hasil"></span></div><div><select id="xs" aria-label="Pilihan export"><option value="ini">Tab ini saja</option><option value="induk">Semua tab</option><option value="semua">Semua tab induk (semua data)</option></select><button id="xp">Export PDF</button><button id="xx">Export Excel</button></div></div>
+<div id="ov"><div id="box" role="dialog" aria-modal="true"><div class="mh"><b id="mj"></b><button id="mx">Tutup &#10005;</button></div><div class="mt" id="mt"></div><div id="mb"></div></div></div><main id="main"></main></div>
 <script>/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
@@ -727,7 +726,7 @@ function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${field('
  <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${f(r[9])}</td><td style="width:90px"><input type="number" min="0" step="1" class="q" data-i="${i}" data-k="${esc(stk(l,'q',r[0]))}" value="${esc(S[stk(l,'q',r[0])])}"></td><td class="n" id="s${i}"></td><td style="min-width:90px">${txt(stk(l,'k',r[0]))}</td><td style="min-width:140px">${txt(stk(l,'t',r[0]))}</td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="4" class="c">Grand Total:</td><td class="n">${f(sum(l.rows,r=>r[9]))}</td><td class="n" id="tq"></td><td class="n" id="ts"></td><td></td><td></td></tr></tfoot></table>
  <p style="margin-bottom:4px">Penjelasan selisih (jika ada):</p><textarea data-k="${esc('stx|'+l.name+pk(l))}" rows="3" style="width:100%;font:inherit">${esc(S['stx|'+l.name+pk(l)])}</textarea>
- <p>${TUTUP.st}</p><div style="margin-left:auto;width:260px">${field('std|'+l.name+pk(l),'Medan, tanggal ...')}</div>
+ <p>${TUTUP.st}</p>${tempatTgl('std|'+l.name+pk(l))}
  <div class="sig">${SIGN_ST.map(sg).join('')}</div>`}
 function opname(l){if(jenis(l)==='st')return serah(l);const x=stat(l);
  const sg=(h,role,dua)=>`<div><div${dua?' class="dua"':''}>${h||'&nbsp;'}</div><div class="sp"></div>${field('n|'+l.name+'|'+role+pk(l),'ketik nama')}<div>(${role})</div></div>`;
@@ -736,8 +735,8 @@ function opname(l){if(jenis(l)==='st')return serah(l);const x=stat(l);
  <tfoot><tr><td colspan="4" class="c">Grand Total:</td><td class="n">${f(sum(l.rows,r=>r[9]))}</td><td class="n">${f(sum(l.rows,harga))}</td><td class="n">${f(sum(l.rows,r=>r[10]))}</td><td class="n" id="tq"></td><td class="n" id="ts"></td></tr></tfoot></table>
  <p class="note">Isi kolom kuning dengan hasil hitung fisik. Selisih = fisik - sistem (minus berarti kurang).</p>
  <p>${TUTUP.so}</p>
- <div style="margin-left:auto;width:260px">${field('d|'+l.name+pk(l),'Medan, tanggal ...')}</div>
- <div class="sig">${sg('Diaudit Oleh :','Internal Audit')}${sg('Diketahui Oleh :','Kepala Bengkel',true)}${sg('','Administrasi Head')}${sg('Diterima Oleh :','Petugas THS')}${sg('Diperiksa Oleh :','Warehouse Material',true)}${sg('','Warehouse Sparepart')}<div></div>${sg('','Koordinator HPS')}</div>`}
+ ${tempatTgl('d|'+l.name+pk(l))}
+ <div class="sig">${sg('Diaudit Oleh :','Internal Audit')}${sg('Diketahui Oleh :','Kepala Bengkel',true)}${sg('','Administrasi Head')}${sg('Diterima Oleh :','Petugas THS')}${sg('Diperiksa Oleh :','Warehouse Sparepart',true)}${sg('','Warehouse Material')}<div></div>${sg('','Koordinator HPS')}</div>`}
 function upd(l){if(jenis(l)==='st'){const a=stData(l);a.forEach((x,i)=>{const c=$('s'+i);if(!c)return;c.textContent=x.d===null?'':f(x.d);c.className='n'+(x.d<0?' minus':x.d>0?' plus':'')});
   const isi=a.filter(x=>x.q!==null);$('tq').textContent=isi.length?f(sum(isi,x=>x.q)):'';$('ts').textContent=isi.length?f(sum(isi,x=>x.d)):'';return}l.rows.forEach((r,i)=>{const q=qty(l,r),c=$('s'+i);if(!c)return;const d=q===null?null:q-r[9];c.textContent=d===null?'':f(d);c.className='n'+(d<0?' minus':d>0?' plus':'')});
  const x=stat(l);$('tq').textContent=x.done?f(x.fis):'';$('ts').textContent=x.done?f(x.sq):''}
@@ -751,6 +750,9 @@ const tglPanjang=(d,m,y)=>String(d).padStart(2,'0')+' '+BULAN_ID[m-1]+' '+y;
 const hariIni=()=>{const d=new Date();return tglPanjang(d.getDate(),d.getMonth()+1,d.getFullYear())};
 // isian lama berbentuk 04/12/2026 ikut ditampilkan sebagai 04 Desember 2026
 const tglUpd=l=>String(S['u|'+l.name+pk(l)]||'').replace(/^\s*update\s*:?\s*/i,'').replace(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/,(x,d,m,y)=>m>=1&&m<=12?tglPanjang(d,+m,y):x)||hariIni();
+// "Medan," tetap; yang diketik hanya tanggalnya (04/12/2026 ditampilkan 04 Desember 2026)
+const tglMedan=k=>String(S[k]||'').replace(/^\s*medan\s*,?\s*(tanggal\s*:?\s*)?/i,'').replace(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/,(x,d,m,y)=>m>=1&&m<=12?tglPanjang(d,+m,y):x);
+const tempatTgl=k=>`<div style="margin-left:auto;width:min(300px,100%);display:flex;align-items:center;gap:6px"><span style="white-space:nowrap">Medan,</span><input class="nm" data-k="${esc(k)}" value="${esc(tglMedan(k))}" placeholder="ketik tanggal" aria-label="Tanggal berita acara" style="flex:1;min-width:0"></div>`;
 // nama Kepala Bengkel terisi otomatis; bisa diganti dengan mengetik nama lain
 const KEPALA_BENGKEL='Hardi';
 const namaTtd=(l,r)=>S['h|'+l.name+'|'+r+pk(l)]||(r==='PETUGAS GUDANG BAHAN'?KEPALA_BENGKEL:'');
@@ -759,11 +761,14 @@ const samePeriod=()=>D.every(l=>l.period===D[0].period);
 // judul halaman hanya menampilkan tanggal paling bawah (dd/mm/yyyy); laporan tetap memakai periode lengkap
 const tglBawah=l=>{const m=l.period.match(/s\/d (\d{2}-\w{3}-\d{4})$/);return m?'Per: '+m[1]:l.period};
 // lebar kolom tetap (sama dengan susunan export) supaya tiap tab terlihat seukuran
-const LEBAR={15:[4,16,22,5,5,8,5,8,5,8,5,8,5,8,9],10:[17,9,9,13,9,9,9,9,12,13],9:[5,17,30,6,7,11,12,10,9],6:[5,17,34,7,15,22]};
+const LEBAR={15:[4,16,22,4.5,4.5,10,4.5,10,4.5,10,4.5,10,4.5,10,10],10:[17,9,9,13,9,9,9,9,12,13],9:[5,17,30,6,7,11,12,10,9],6:[5,17,34,7,15,22]};
 function ratakan(){$('main').querySelectorAll('table:not(.box)').forEach(t=>{const baris=t.tBodies[0]&&t.tBodies[0].rows[0];if(!baris)return;
  const n=baris.cells.length;let w=LEBAR[n];if(!w)return;if(n===9&&view==='Opname'&&D[loc]&&jenis(D[loc])==='st')w=[4,15,25,6,8,10,8,10,14];
  const total=w.reduce((a,b)=>a+b,0),cg=document.createElement('colgroup');w.forEach(x=>{const c=document.createElement('col');c.style.width=(x/total*100)+'%';cg.appendChild(c)});
- t.prepend(cg);t.classList.add('rata');t.style.minWidth={15:'1100px',10:'900px',9:'850px',6:'700px'}[n]})}
+ t.prepend(cg);t.classList.add('rata');let m={15:1100,10:900,9:850,6:700}[n];t.style.minWidth=m+'px';
+ // jika angka masih terpotong (huruf/zoom di komputer lain berbeda), tabel dilebarkan sampai muat
+ const terpotong=()=>[...t.querySelectorAll('td:not(:has(input))')].some(c=>c.scrollWidth>c.clientWidth+1);
+ while(m<2000&&terpotong()){m+=60;t.style.minWidth=m+'px'}})}
 // pencarian: hanya menyembunyikan baris di layar; total dan export tetap seluruh barang
 function saring(){const q=$('cari').value.trim().toLowerCase();let n=0,t=0;
  $('main').querySelectorAll('table:not(.box)>tbody>tr').forEach(tr=>{const teks=(tr.textContent+' '+[...tr.querySelectorAll('input:not(.q)')].map(i=>i.value).join(' ')).toLowerCase(),ok=!q||teks.includes(q);tr.hidden=!ok;t++;if(ok)n++});
@@ -805,7 +810,7 @@ function specSerah(l){const a=stData(l),isi=a.filter(x=>x.q!==null),alasan=val('
   body:a.map((x,i)=>[i+1,x.r[0],x.r[1],x.r[2],x.r[9],x.q===null?'':x.q,x.d===null?'':x.d,x.kondisi,x.ket]),
   foot:[H('Grand Total:',4),sum(l.rows,r=>r[9]),isi.length?sum(isi,x=>x.q):'',isi.length?sum(isi,x=>x.d):'','','']}],
  note:'Penjelasan selisih: '+(alasan||'-')+'\n\n'+TUTUP.st+(isi.length<a.length?` (Diisi ${isi.length} dari ${a.length} item.)`:''),
- date:val('std|'+l.name+pk(l))||'Medan, ......................... 2026',cols:[[1,2],[3,3],[4,6],[7,9]],
+ date:'Medan, '+(tglMedan('std|'+l.name+pk(l))||'......................... 2026'),cols:[[1,2],[3,3],[4,6],[7,9]],
  signs:[SIGN_ST.map(([head,role])=>({head,role,name:val('stn|'+l.name+'|'+role+pk(l))}))]}}
 function specOpname(l){if(jenis(l)==='st')return specSerah(l);const x=stat(l);
  const sg=(head,role,dua)=>({head,role,dua,name:val('n|'+l.name+'|'+role+pk(l))});
@@ -814,8 +819,8 @@ function specOpname(l){if(jenis(l)==='st')return specSerah(l);const x=stat(l);
   body:l.rows.map((r,i)=>{const q=qty(l,r);return[i+1,r[0],r[1],r[2],r[9],harga(r),r[10],q===null?'':q,q===null?'':q-r[9]]}),
   foot:[H('Grand Total:',4),sum(l.rows,r=>r[9]),sum(l.rows,harga),sum(l.rows,r=>r[10]),x.done?x.fis:'',x.done?x.sq:'']}],
  note:TUTUP.so+' '+(x.done<x.n?` (Dihitung ${x.done} dari ${x.n} item.)`:''),
- date:val('d|'+l.name+pk(l))||'Medan, ......................... 2026',cols:[[1,2],[3,3],[4,6],[7,9]],
- signs:[[sg('Diaudit Oleh :','Internal Audit'),sg('Diketahui Oleh :','Kepala Bengkel',true),sg('','Administrasi Head'),sg('Diterima Oleh :','Petugas THS')],[sg('Diperiksa Oleh :','Warehouse Material',true),sg('','Warehouse Sparepart'),null,sg('','Koordinator HPS')]]}}
+ date:'Medan, '+(tglMedan('d|'+l.name+pk(l))||'......................... 2026'),cols:[[1,2],[3,3],[4,6],[7,9]],
+ signs:[[sg('Diaudit Oleh :','Internal Audit'),sg('Diketahui Oleh :','Kepala Bengkel',true),sg('','Administrasi Head'),sg('Diterima Oleh :','Petugas THS')],[sg('Diperiksa Oleh :','Warehouse Sparepart',true),sg('','Warehouse Material'),null,sg('','Koordinator HPS')]]}}
 function specHPS(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpperCase();
  const bl=(caption,rows)=>({caption,green:true,head:[['No','Part Number','Part Name','Qty','Price','Type']],body:rows.map((r,i)=>[i+1,r[0],r[1],r[2],hargaHps(l,r),tipe(r)])});
  return{sheet:'HPS',land:false,title:[],label:'',kop:false,widths:[5,21,36,7,16,28],
