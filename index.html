@@ -569,7 +569,10 @@ let peran=null;
 // ---- sinkron isian antar komputer (alamat web app Google Apps Script; kosong = isian hanya di browser ini)
 const SINK_URL='https://script.google.com/macros/s/AKfycbx2fpCym0Znwxe2vzou4cddxAheEzoJmIMtyOIupKjxGjFd9ZOXl87-DGWRPDjyse9v4Q/exec';
 let sandiSesi='',pengisi='',antre={},kirimJalan=false,tunda=null;
-const bolehIsi=k=>peran==='master'||(peran==='baca'&&(k.startsWith('u|')||k.startsWith('h|')));
+// akses lihat: nama dan mobilnya ditentukan server sinkron dari isian HPS terbaru; yang boleh diisi hanya tanggal Update
+const normalNama=n=>String(n).toLowerCase().replace(/\./g,' ').replace(/\s+/g,' ').trim();
+let mobil=[];
+const bolehIsi=k=>peran==='master'||(peran==='baca'&&k.startsWith('u|')&&mobil.includes(k.split('|')[1]));
 // akses lihat hanya boleh menyimpan nama dan tanggal update di HPS; isian lain di browser tidak disentuh
 const save=k=>{if(!peran||(peran!=='master'&&!(k&&bolehIsi(k))))return;try{let x=S;if(peran!=='master'){x=JSON.parse(localStorage.getItem(KEY))||{};x[k]=S[k]}localStorage.setItem(KEY,JSON.stringify(x))}catch(e){stored=false}if(k)antrekan(k)};
 const simpanAntre=()=>{try{localStorage.setItem(KEY+'-antre',JSON.stringify(antre))}catch(e){}};
@@ -582,18 +585,23 @@ async function sinkron(){if(!SINK_URL||!peran||kirimJalan)return;kirimJalan=true
  const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);
  try{// tanpa header khusus supaya diterima Apps Script
   const res=await fetch(SINK_URL,{method:'POST',body:JSON.stringify({pw:sandiSesi,nama:pengisi,set:kirim}),signal:c.signal});
-  const j=await res.json();if(!j.ok)throw Error(j.pesan||'ditolak');
+  const j=await res.json();
+  if(!j.ok&&peran==='baca'&&j.pesan==='nama belum terdaftar'){keluarPaksa();return}
+  if(!j.ok)throw Error(j.pesan||'ditolak');
+  let gantiMobil=false;if(peran==='baca'&&j.mobil&&String(j.mobil)!==String(mobil)){mobil=j.mobil;gantiMobil=true}
   Object.keys(kirim).forEach(k=>{if(antre[k]===kirim[k])delete antre[k]});
-  const ubah=[];Object.entries(j.data).forEach(([k,v])=>{if(!(k in antre)&&String(S[k]??'')!==v){S[k]=v;ubah.push(k)}});
+  const ubah=[];Object.entries(j.data).forEach(([k,v])=>{if(!(k in antre&&bolehIsi(k))&&String(S[k]??'')!==v){S[k]=v;ubah.push(k)}});
   simpanLokal(ubah);
   // sekali saja: isian master yang sudah ada di komputer ini dan belum ada di server ikut dikirim
   let awal=true;try{awal=!localStorage.getItem(KEY+'-awal')}catch(e){}
   if(awal&&peran==='master'){Object.keys(S).forEach(k=>{if(!k.startsWith('j|')&&!(k in j.data)&&String(S[k]??'')!==''){antre[k]=String(S[k]);lagi=true}});try{localStorage.setItem(KEY+'-awal','1')}catch(e){}}
   simpanAntre();if(Object.keys(kirim).some(k=>antre[k]!==undefined&&antre[k]!==kirim[k]))lagi=true;
   $('sk').innerHTML=`Isian tersinkron <b>${jam()}</b>`;
-  if(ubah.length){if(typing())pending=true;else render()}
+  if(gantiMobil)render();else if(ubah.length){if(typing())pending=true;else render()}
  }catch(e){$('sk').innerHTML=`<span class="err" title="${esc(e.message)}">Isian belum tersinkron</span> &middot; tersimpan di komputer ini, dicoba lagi otomatis`}
  clearTimeout(tm);kirimJalan=false;if(lagi)setTimeout(sinkron,500)}
+// tutup dashboard (muat ulang ke halaman login) jika nama sudah tidak tercantum di HPS
+function keluarPaksa(){peran=null;try{sessionStorage.setItem(KEY+'-dicabut','1')}catch(e){}document.body.classList.add('terkunci');location.reload()}
 let loc=-1,view='Laporan';
 const $=id=>document.getElementById(id);
 let busy=false,synced=null,sig=null,pending=false;
@@ -730,7 +738,7 @@ function upd(l){if(jenis(l)==='st'){const a=stData(l);a.forEach((x,i)=>{const c=
 function hps(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpperCase();
  const tb=(title,rows)=>rows.length?`<h2>${title}</h2><table class="hps"><thead><tr>${['No','Part Number','Part Name','Qty','Price','Type'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]}</td><td${l.rows.some(y=>y[0]===r[0]&&berubahHps(l,y))?' class="ubah"':''}><div class="rp"><span>Rp</span><span>${f(hargaHps(l,r))}</span></div></td><td style="min-width:190px"><input data-k="ty|${esc(r[0])}" value="${esc(tipe(r))}" placeholder="ketik type"></td></tr>`).join('')}</tbody></table>`:'';
  const R=['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'];
- return infoHarga(l)+tb('STOCK PART '+t,l.part)+tb('STOCK BAHAN '+t,l.bahan)+`<table class="box" style="margin-top:14px"><tr>${R.map(r=>`<th style="background:#fff">${judulTtd(r)}</th>`).join('')}</tr><tr class="sp">${'<td></td>'.repeat(4)}</tr><tr>${R.map(r=>`<td><input class="nm upd" data-k="${esc('h|'+l.name+'|'+r+pk(l))}" value="${esc(namaTtd(l,r))}" placeholder="ketik nama"></td>`).join('')}</tr></table><div style="margin-left:auto;width:240px;display:flex;align-items:center;gap:6px"><span style="white-space:nowrap">Update :</span><input class="nm upd" data-k="${esc('u|'+l.name+pk(l))}" value="${esc(tglUpd(l))}" placeholder="ketik tanggal" aria-label="Tanggal update" style="flex:1;min-width:0"></div>${catatanHps(l)?`<p style="text-align:right"><i>${catatanHps(l)}</i></p>`:''}`}
+ return infoHarga(l)+tb('STOCK PART '+t,l.part)+tb('STOCK BAHAN '+t,l.bahan)+`<table class="box" style="margin-top:14px"><tr>${R.map(r=>`<th style="background:#fff">${judulTtd(r)}</th>`).join('')}</tr><tr class="sp">${'<td></td>'.repeat(4)}</tr><tr>${R.map(r=>`<td><input class="nm" data-k="${esc('h|'+l.name+'|'+r+pk(l))}" value="${esc(namaTtd(l,r))}" placeholder="ketik nama"></td>`).join('')}</tr></table><div style="margin-left:auto;width:240px;display:flex;align-items:center;gap:6px"><span style="white-space:nowrap">Update :</span><input class="nm upd" data-k="${esc('u|'+l.name+pk(l))}" value="${esc(tglUpd(l))}" placeholder="ketik tanggal" aria-label="Tanggal update" style="flex:1;min-width:0"></div>${catatanHps(l)?`<p style="text-align:right"><i>${catatanHps(l)}</i></p>`:''}`}
 const tglUpd=l=>String(S['u|'+l.name+pk(l)]||'').replace(/^\s*update\s*:?\s*/i,'');
 // nama Kepala Bengkel terisi otomatis; bisa diganti dengan mengetik nama lain
 const KEPALA_BENGKEL='Hardi';
@@ -742,9 +750,9 @@ const tglBawah=l=>{const m=l.period.match(/s\/d (\d{2}-\w{3}-\d{4})$/);return m?
 function render(){
  // akses lihat: hanya HPS mobil BK
  const lihat=peran==='baca';
- if(lihat){if(!D[loc]||!D[loc].name.startsWith('BK'))loc=D.findIndex(x=>x.name.startsWith('BK'));view='HPS'}
+ if(lihat){if(!D[loc]||!mobil.includes(D[loc].name))loc=D.findIndex(x=>mobil.includes(x.name));view='HPS'}
  const l=D[loc];
- $('nav').innerHTML=['Stock THS Flamboyan',...D.map(x=>x.name)].map((n,i)=>lihat&&!n.startsWith('BK ')?'':`<button data-go="${i-1}" class="${i-1===loc?'on':''}">${esc(n)}</button>`).join('');
+ $('nav').innerHTML=['Stock THS Flamboyan',...D.map(x=>x.name)].map((n,i)=>lihat&&!mobil.includes(n)?'':`<button data-go="${i-1}" class="${i-1===loc?'on':''}">${esc(n)}</button>`).join('');
  $('title').textContent=l?'Stock '+l.name:'Stock THS Flamboyan';
  $('per').textContent=l?tglBawah(l):samePeriod()?tglBawah(D[0]):tglBawah(D.reduce((a,b)=>tglLoc(b)>tglLoc(a)?b:a));
  $('sub').innerHTML=l?(lihat?['HPS']:['Laporan','Opname','HPS']).map(v=>`<button data-v="${v}" class="${v===view?'on':''}">${v}</button>`).join(''):'';
@@ -907,14 +915,31 @@ function sendLoginNotif(nama,cabang,akses,pwTyped,loc){
 $('fl').onsubmit=async e=>{e.preventDefault();if(peran)return;
  const namaTyped=$('nama').value.trim().replace(/\s+/g,' ');
  if(!namaTyped){$('salah').textContent='Nama wajib diisi.';$('nama').focus();return}
- if(!validName(namaTyped)){$('salah').textContent='Masukkan nama lengkap yang benar (minimal 2 kata, hanya huruf).';$('nama').focus();return}
  let perSementara;
  const pwTyped=$('sandi').value;
  try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ths-adam-malik:'+pwTyped)))].map(b=>b.toString(16).padStart(2,'0')).join('');
   if(!SANDI[h]){$('salah').textContent='Password salah';$('sandi').select();return}
   perSementara=SANDI[h]}catch(x){$('salah').textContent='Browser ini tidak mendukung login. Buka dengan Chrome atau Edge.';return}
+ if(perSementara==='master'&&!validName(namaTyped)){$('salah').textContent='Masukkan nama lengkap yang benar (minimal 2 kata, hanya huruf).';$('nama').focus();return}
+ const kunciNama=KEY+'-nama',namaKecil=normalNama(namaTyped);let mobilSaya=[];
+ if(perSementara!=='master'){
+  let terkunciNama='';try{terkunciNama=normalNama(localStorage.getItem(kunciNama)||'')}catch(x){}
+  const tombol=$('masuk');tombol.disabled=true;$('salah').textContent='Memeriksa nama...';
+  let j=null;const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);
+  try{j=await(await fetch(SINK_URL,{method:'POST',body:JSON.stringify({pw:pwTyped,nama:namaTyped,set:{},kunci:terkunciNama}),signal:c.signal})).json()}catch(x){}
+  clearTimeout(tm);tombol.disabled=false;
+  const tolak=t=>{$('salah').textContent=t;$('nama').select()};
+  if(!j)return tolak('Tidak bisa menghubungi server. Coba lagi.');
+  if(!j.ok)return tolak(j.pesan==='nama belum terdaftar'?'Nama ini belum terdaftar. Hubungi admin.':'Ditolak server: '+j.pesan);
+  if(!j.mobil||!j.mobil.length)return tolak('Kode server belum diperbarui. Hubungi admin.');
+  // kunci lama atas nama yang sudah tidak tercantum di HPS diabaikan
+  if(terkunciNama&&terkunciNama!==namaKecil&&j.kunciAktif)return tolak('Perangkat ini terdaftar atas nama lain. Gunakan nama yang didaftarkan atau hubungi admin.');
+  mobilSaya=j.mobil}
  const btn=$('masuk');btn.disabled=true;$('salah').textContent='Memeriksa perangkat...';
  const _devChk=await _cekPerangkat(namaTyped,CABANG_NAME,APPS_SCRIPT_URL);
+ if(perSementara!=='master')try{
+  if(_devChk.status==='approved'||_devChk.status==='pending')localStorage.setItem(kunciNama,namaKecil);
+  else if(_devChk.status==='rejected')localStorage.removeItem(kunciNama)}catch(x){}
  if(_devChk.status!=='approved'){
   $('salah').textContent=_devChk.status==='pending'?'Perangkat ini belum disetujui admin. Permintaan sudah dikirim, coba Masuk lagi setelah disetujui.':(_devChk.status==='rejected'?'Perangkat ini ditolak admin.':'Tidak bisa menghubungi server. Coba lagi.');
   btn.disabled=false;return;
@@ -931,10 +956,11 @@ $('fl').onsubmit=async e=>{e.preventDefault();if(peran)return;
    btn.disabled=false;return;
   }
  }
- peran=perSementara;
+ peran=perSementara;mobil=mobilSaya;
  sendLoginNotif(namaTyped,CABANG_NAME,peran==='master'?'Bisa Edit (master)':'Hanya Lihat (baca)',pwTyped,_loc);
  $('salah').textContent='';btn.disabled=false;
  sandiSesi=pwTyped;pengisi=namaTyped;$('sandi').value='';document.body.classList.remove('terkunci');document.body.classList.toggle('baca',peran!=='master');
  render();load();setInterval(load,120000);if(SINK_URL){sinkron();setInterval(sinkron,20000)}};
 $('nama').focus();
+try{if(sessionStorage.getItem(KEY+'-dicabut')){sessionStorage.removeItem(KEY+'-dicabut');$('salah').textContent='Nama Anda sudah tidak terdaftar. Hubungi admin.'}}catch(e){}
 </script></body></html>
