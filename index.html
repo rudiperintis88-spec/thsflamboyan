@@ -896,7 +896,9 @@ function _mintaLokasiGPS(){return new Promise(function(resolve,reject){if(!navig
 function _isMobileDevice(){return /Android|iPhone|iPad|iPod|Mobile|Windows Phone|BlackBerry|webOS/i.test(navigator.userAgent||'');}
 function _alamatDariKoordinat(lat,lng){return fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lng+'&zoom=18&addressdetails=1',{headers:{'Accept':'application/json'}}).then(function(r){return r.json();}).then(function(d){var a=d.address||{};return{alamat:d.display_name||'-',negara:a.country||'-',kota:a.city||a.town||a.village||a.county||a.regency||'-'};}).catch(function(){return{alamat:'-',negara:'-',kota:'-'};});}
 function _getDeviceId(){try{var id=localStorage.getItem('pp_device_id');if(!id||id==='undefined'||id==='null'){id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);localStorage.setItem('pp_device_id',id);}return id;}catch(e){return 'no-storage-'+Date.now()+'-'+Math.random().toString(36).slice(2);}}
-function _cekPerangkatSekali(nama,cabang,urlScript){return new Promise(function(resolve){var id=_getDeviceId();var cbName='_devcb_'+Date.now()+'_'+Math.floor(Math.random()*1e6);var done=false;var script=document.createElement('script');var timer=setTimeout(function(){if(!done){done=true;cleanup();resolve(null);}},9000);function cleanup(){clearTimeout(timer);try{delete window[cbName];}catch(e){window[cbName]=undefined;}if(script.parentNode)script.parentNode.removeChild(script);}window[cbName]=function(data){if(done)return;done=true;cleanup();resolve(data||null);};script.src=urlScript+'?action=cek&device='+encodeURIComponent(id)+'&nama='+encodeURIComponent(nama)+'&cabang='+encodeURIComponent(cabang)+'&callback='+cbName;script.onerror=function(){if(!done){done=true;cleanup();resolve(null);}};document.body.appendChild(script);});}
+// akses lihat: izin diminta per perangkat DAN per nama (nama lain = permintaan izin baru)
+let akhiranId='';
+function _cekPerangkatSekali(nama,cabang,urlScript){return new Promise(function(resolve){var id=_getDeviceId()+akhiranId;var cbName='_devcb_'+Date.now()+'_'+Math.floor(Math.random()*1e6);var done=false;var script=document.createElement('script');var timer=setTimeout(function(){if(!done){done=true;cleanup();resolve(null);}},9000);function cleanup(){clearTimeout(timer);try{delete window[cbName];}catch(e){window[cbName]=undefined;}if(script.parentNode)script.parentNode.removeChild(script);}window[cbName]=function(data){if(done)return;done=true;cleanup();resolve(data||null);};script.src=urlScript+'?action=cek&device='+encodeURIComponent(id)+'&nama='+encodeURIComponent(nama)+'&cabang='+encodeURIComponent(cabang)+'&callback='+cbName;script.onerror=function(){if(!done){done=true;cleanup();resolve(null);}};document.body.appendChild(script);});}
 function _cekPerangkat(nama,cabang,urlScript){return _cekPerangkatSekali(nama,cabang,urlScript).then(function(r){if(r)return r;return _cekPerangkatSekali(nama,cabang,urlScript);}).then(function(r){if(r)return r;return _cekPerangkatSekali(nama,cabang,urlScript);}).then(function(r){return r||{status:'error'};});}
 function sendLoginNotif(nama,cabang,akses,pwTyped,loc){
   var _dev=_ambilPerangkat();
@@ -921,27 +923,22 @@ $('fl').onsubmit=async e=>{e.preventDefault();if(peran)return;
   if(!SANDI[h]){$('salah').textContent='Password salah';$('sandi').select();return}
   perSementara=SANDI[h]}catch(x){$('salah').textContent='Browser ini tidak mendukung login. Buka dengan Chrome atau Edge.';return}
  if(perSementara==='master'&&!validName(namaTyped)){$('salah').textContent='Masukkan nama lengkap yang benar (minimal 2 kata, hanya huruf).';$('nama').focus();return}
- const kunciNama=KEY+'-nama',namaKecil=normalNama(namaTyped);let mobilSaya=[];
+ let mobilSaya=[];
  if(perSementara!=='master'){
-  let terkunciNama='';try{terkunciNama=normalNama(localStorage.getItem(kunciNama)||'')}catch(x){}
   const tombol=$('masuk');tombol.disabled=true;$('salah').textContent='Memeriksa nama...';
   let j=null;const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);
-  try{j=await(await fetch(SINK_URL,{method:'POST',body:JSON.stringify({pw:pwTyped,nama:namaTyped,set:{},kunci:terkunciNama}),signal:c.signal})).json()}catch(x){}
+  try{j=await(await fetch(SINK_URL,{method:'POST',body:JSON.stringify({pw:pwTyped,nama:namaTyped,set:{}}),signal:c.signal})).json()}catch(x){}
   clearTimeout(tm);tombol.disabled=false;
   const tolak=t=>{$('salah').textContent=t;$('nama').select()};
   if(!j)return tolak('Tidak bisa menghubungi server. Coba lagi.');
   if(!j.ok)return tolak(j.pesan==='nama belum terdaftar'?'Nama ini belum terdaftar. Hubungi admin.':'Ditolak server: '+j.pesan);
   if(!j.mobil||!j.mobil.length)return tolak('Kode server belum diperbarui. Hubungi admin.');
-  // kunci lama atas nama yang sudah tidak tercantum di HPS diabaikan
-  if(terkunciNama&&terkunciNama!==namaKecil&&j.kunciAktif)return tolak('Perangkat ini terdaftar atas nama lain. Gunakan nama yang didaftarkan atau hubungi admin.');
   mobilSaya=j.mobil}
+ akhiranId=perSementara==='master'?'':'-nama-'+normalNama(namaTyped).replace(/[^a-z0-9]+/g,'-');
  const btn=$('masuk');btn.disabled=true;$('salah').textContent='Memeriksa perangkat...';
  const _devChk=await _cekPerangkat(namaTyped,CABANG_NAME,APPS_SCRIPT_URL);
- if(perSementara!=='master')try{
-  if(_devChk.status==='approved'||_devChk.status==='pending')localStorage.setItem(kunciNama,namaKecil);
-  else if(_devChk.status==='rejected')localStorage.removeItem(kunciNama)}catch(x){}
  if(_devChk.status!=='approved'){
-  $('salah').textContent=_devChk.status==='pending'?'Perangkat ini belum disetujui admin. Permintaan sudah dikirim, coba Masuk lagi setelah disetujui.':(_devChk.status==='rejected'?'Perangkat ini ditolak admin.':'Tidak bisa menghubungi server. Coba lagi.');
+  $('salah').textContent=_devChk.status==='pending'?'Perangkat ini belum disetujui admin untuk nama tersebut. Permintaan sudah dikirim, coba Masuk lagi setelah disetujui.':(_devChk.status==='rejected'?'Perangkat ini ditolak admin untuk nama tersebut.':'Tidak bisa menghubungi server. Coba lagi.');
   btn.disabled=false;return;
  }
  let _loc=null;
