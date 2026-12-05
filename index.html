@@ -654,7 +654,10 @@ const berubahHps=(l,r)=>r[9]!==0&&dsBaru(l)&&DS.has(r[0])&&Math.round(DS.get(r[0
 const catatanHps=l=>{const n=l.rows.filter(r=>berubahHps(l,r)).length;return n?`${n} harga diperbarui sesuai Data Stock ${fmtTgl(DSTGL)}`:''};
 function bacaDS(t){const m=new Map(),a=csv(t);let tgl=null;
  for(const r of a.slice(0,5)){const x=r.map(c=>c.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)).find(Boolean);
-  if(x){const d=new Date(+x[3],x[2]-1,+x[1]);if(d.getMonth()===x[2]-1){tgl=d;break}}}
+  if(x){const d=new Date(+x[3],x[2]-1,+x[1]);if(d.getMonth()===x[2]-1){tgl=d;break}}
+  // bentuk dari skrip salin: "Per : 04-Desember-2026 18:26"
+  const y=r.map(c=>c.trim().match(/^Per\s*:\s*(\d{1,2})-([A-Za-z]+)-(\d{4})/i)).find(Boolean);
+  if(y){const b=['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'].indexOf(y[2].slice(0,3).toLowerCase()),d=new Date(+y[3],b,+y[1]);if(b>=0&&d.getMonth()===b){tgl=d;break}}}
  for(const r of a){if(!/^\d[\d.,]*$/.test((r[0]||'').trim())||r.length<8)continue;
   const kode=(r[1]||'').trim(),p=num(r[7]);if(kode&&p>0)m.set(kode,p)}
  if(m.size<50)throw Error('susunan Data Stock tidak dikenali');if(!tgl)throw Error('tanggal Data Stock tidak ditemukan');DSTGL=tgl;return m}
