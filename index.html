@@ -40,7 +40,7 @@ body.terkunci>nav,body.terkunci>.wrap{display:none}
 #salah{color:#c62828;min-height:20px;margin:12px 0 0}
 .akun{display:flex;justify-content:flex-end;gap:10px;align-items:center;color:#6b7079;padding-top:14px}.akun button{padding:6px 12px}
 body.baca .tools{padding-top:14px}body.baca input.q{background:#f1f3f6}body.baca input[data-k]:not(.upd)::placeholder{color:transparent}
-#xs{font:inherit;border:1px solid #e2e5ea;border-radius:8px;padding:6px 10px;background:#fff;color:#17191f}body.baca #xs,body.baca #bk,body.baca #rs,body.baca label.btn{display:none}.klik:hover,.klik:focus{border-color:#2749d6;box-shadow:0 4px 14px #2749d633}
+#xs{font:inherit;border:1px solid #e2e5ea;border-radius:8px;padding:6px 10px;background:#fff;color:#17191f}body.baca #xs,body.baca #xp,body.baca #xx,body.baca #bk,body.baca #rs,body.baca label.btn{display:none}body.baca.pdf #xp{display:inline-block}.klik:hover,.klik:focus{border-color:#2749d6;box-shadow:0 4px 14px #2749d633}
 #ov{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}#ov.buka{display:flex}
 #box{background:#fff;border-radius:14px;width:min(1150px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
 .mh{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:16px 20px;border-bottom:1px solid #e2e5ea}.mh b{font-size:18px}
@@ -571,7 +571,19 @@ let sandiSesi='',pengisi='',antre={},kirimJalan=false,tunda=null;
 // akses lihat: nama dan mobilnya ditentukan server sinkron dari isian HPS terbaru; yang boleh diisi hanya tanggal Update
 const normalNama=n=>String(n).toLowerCase().replace(/\./g,' ').replace(/\s+/g,' ').trim();
 let mobil=[];
-const bolehIsi=k=>peran==='master'||(peran==='baca'&&k.startsWith('u|')&&mobil.includes(k.split('|')[1]));
+const bolehIsi=k=>peran==='master';
+// akses lihat: Koordinator, Partman dan Kepala Bengkel boleh Export PDF; Teknisi THS tidak
+let dataSrv={};
+const SAMA_ORANG={'muhammad fahmi siregar':'m fahmi siregar'};
+function bolehPDF(){if(peran==='master')return true;if(peran!=='baca')return false;
+ const saya=normalNama(pengisi),juga=SAMA_ORANG[saya];
+ return mobil.some(m=>['KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'].some(r=>{const k='h|'+m+'|'+r,l=D.find(x=>x.name===m);
+  // nama periode berjalan; jika belum diisi, pakai isian terakhir yang ada di server
+  let v=l?dataSrv[k+pk(l)]:'';
+  if(!v)v=Object.keys(dataSrv).filter(x=>x===k||x.startsWith(k+'|')).map(x=>dataSrv[x]).filter(Boolean).pop();
+  if(!v&&r==='PETUGAS GUDANG BAHAN')v=KEPALA_BENGKEL;
+  const n=normalNama(v||'');return!!n&&(n===saya||n===juga)}))}
+const aturExport=()=>document.body.classList.toggle('pdf',peran==='baca'&&bolehPDF());
 // akses lihat hanya boleh menyimpan nama dan tanggal update di HPS; isian lain di browser tidak disentuh
 const save=k=>{if(!peran||(peran!=='master'&&!(k&&bolehIsi(k))))return;try{let x=S;if(peran!=='master'){x=JSON.parse(localStorage.getItem(KEY))||{};x[k]=S[k]}localStorage.setItem(KEY,JSON.stringify(x))}catch(e){stored=false}if(k)antrekan(k)};
 const simpanAntre=()=>{try{localStorage.setItem(KEY+'-antre',JSON.stringify(antre))}catch(e){}};
@@ -585,6 +597,7 @@ async function sinkron(){if(!SINK_URL||!peran||kirimJalan)return;kirimJalan=true
  try{// tanpa header khusus supaya diterima Apps Script
   const res=await fetch(SINK_URL,{method:'POST',body:JSON.stringify({pw:sandiSesi,nama:pengisi,set:kirim}),signal:c.signal});
   const j=await res.json();
+  if(j.ok)dataSrv=j.data;
   if(!j.ok&&peran==='baca'&&j.pesan==='nama belum terdaftar'){keluarPaksa();return}
   if(!j.ok)throw Error(j.pesan||'ditolak');
   let gantiMobil=false;if(peran==='baca'&&j.mobil&&String(j.mobil)!==String(mobil)){mobil=j.mobil;gantiMobil=true}
@@ -595,7 +608,7 @@ async function sinkron(){if(!SINK_URL||!peran||kirimJalan)return;kirimJalan=true
   let awal=true;try{awal=!localStorage.getItem(KEY+'-awal')}catch(e){}
   if(awal&&peran==='master'){Object.keys(S).forEach(k=>{if(!k.startsWith('j|')&&!(k in j.data)&&String(S[k]??'')!==''){antre[k]=String(S[k]);lagi=true}});try{localStorage.setItem(KEY+'-awal','1')}catch(e){}}
   simpanAntre();if(Object.keys(kirim).some(k=>antre[k]!==undefined&&antre[k]!==kirim[k]))lagi=true;
-  $('sk').innerHTML=`Isian tersinkron <b>${jam()}</b>`;
+  aturExport();$('sk').innerHTML=`Isian tersinkron <b>${jam()}</b>`;
   if(gantiMobil)render();else if(ubah.length){if(typing())pending=true;else render()}
  }catch(e){$('sk').innerHTML=`<span class="err" title="${esc(e.message)}">Isian belum tersinkron</span> &middot; tersimpan di komputer ini, dicoba lagi otomatis`}
  clearTimeout(tm);kirimJalan=false;if(lagi)setTimeout(sinkron,500)}
@@ -787,9 +800,9 @@ function render(){
  $('sub').innerHTML=l?(lihat?['HPS']:['Laporan','Opname','HPS']).map(v=>`<button data-v="${v}" class="${v===view?'on':''}">${v}</button>`).join(''):'';
  const y=scrollY;
  $('top').innerHTML=lihat?'':ringkas();$('main').innerHTML=!l?dash():{Laporan:laporan,Opname:opname,HPS:hps}[view](l);
- if(l&&view==='Opname')upd(l);ratakan();saring();pilihanExport(l);kunci();if(pop)isiPop();scrollTo(0,y)}
+ if(l&&view==='Opname')upd(l);ratakan();saring();pilihanExport(l);kunci();aturExport();if(pop)isiPop();scrollTo(0,y)}
 document.addEventListener('click',e=>{const t=e.target;
- if(t.dataset.go!==undefined){loc=Number(t.dataset.go);render()}else if(t.id==='isiSemua')isiQty(true);else if(t.id==='kosongSemua')isiQty(false);else if(t.dataset.j){S['j|'+D[loc].name+pk(D[loc])]=t.dataset.j;save();render()}else if(t.dataset.v){view=t.dataset.v;render()}else if(t.id==='rl')load();else if(t.id==='xp')run(t,exportPDF);else if(t.id==='xx')run(t,exportExcel);
+ if(t.dataset.go!==undefined){loc=Number(t.dataset.go);render()}else if(t.id==='isiSemua')isiQty(true);else if(t.id==='kosongSemua')isiQty(false);else if(t.dataset.j){S['j|'+D[loc].name+pk(D[loc])]=t.dataset.j;save();render()}else if(t.dataset.v){view=t.dataset.v;render()}else if(t.id==='rl')load();else if(t.id==='xp'&&bolehPDF())run(t,exportPDF);else if(t.id==='xx'&&peran==='master')run(t,exportExcel);
  else if(t.id==='bk'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='cadangan-opname-THS-Flamboyan.json';a.click()}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||!bolehIsi(t.dataset.k))return;S[t.dataset.k]=t.value;save(t.dataset.k);if(t.dataset.i!==undefined){upd(D[loc]);$('top').innerHTML=ringkas()}});
 document.addEventListener('change',async e=>{if(peran!=='master'||e.target.id!=='rs'||!e.target.files[0])return;
