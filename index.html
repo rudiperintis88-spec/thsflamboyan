@@ -578,9 +578,7 @@ const SAMA_ORANG={'muhammad fahmi siregar':'m fahmi siregar'};
 function bolehPDF(){if(peran==='master')return true;if(peran!=='baca')return false;
  const saya=normalNama(pengisi),juga=SAMA_ORANG[saya];
  return mobil.some(m=>['KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'].some(r=>{const k='h|'+m+'|'+r,l=D.find(x=>x.name===m);
-  // nama periode berjalan; jika belum diisi, pakai isian terakhir yang ada di server
-  let v=l?dataSrv[k+pk(l)]:'';
-  if(!v)v=Object.keys(dataSrv).filter(x=>x===k||x.startsWith(k+'|')).map(x=>dataSrv[x]).filter(Boolean).pop();
+  let v=l?isianHps(dataSrv,l,k):Object.keys(dataSrv).filter(x=>x===k||x.startsWith(k+'|')).map(x=>dataSrv[x]).filter(Boolean).pop();
   if(!v&&r==='PETUGAS GUDANG BAHAN')v=KEPALA_BENGKEL;
   const n=normalNama(v||'');return!!n&&(n===saya||n===juga)}))}
 const aturExport=()=>document.body.classList.toggle('pdf',peran==='baca'&&bolehPDF());
@@ -736,7 +734,7 @@ function isiQty(isi){const l=D[loc];if(peran!=='master'||!l)return;
  if(sudah&&!confirm(sudah+' isian qty '+l.name+' yang sudah ada akan '+(isi?'diganti sesuai sistem':'dihapus')+'. Lanjutkan?'))return;
  ubah.forEach(r=>{S[key(r)]=nilai(r);save(key(r))});render()}
 const stData=l=>l.rows.map(r=>{const v=S[stk(l,'q',r[0])],q=v===undefined||v===''?null:Number(v);return{r,q,d:q===null?null:q-r[9],kondisi:S[stk(l,'k',r[0])]||'',ket:S[stk(l,'t',r[0])]||''}});
-function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${isianBA('stn',l,role)}${role==='Internal Audit'?field('stn|'+l.name+'|Internal Audit 2'+pk(l),'ketik nama auditor ke-2 (jika ada)'):''}<div>(${role})</div></div>`;
+function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${isianBA('stn',l,role)}${role==='Internal Audit'?isianAuditor2('stn',l):''}<div>(${role})</div></div>`;
  const txt=(k,i)=>`<input data-k="${esc(k)}" value="${esc(S[k])}">`;
  return pilih(l)+kop(l,l.name.startsWith('BK')?l.name:l.label,'BERITA ACARA SERAH TERIMA')+`<table><thead><tr><th>No.</th><th>Kode Barang</th><th>Nama Barang</th><th>Unit</th><th>Qty Sistem</th><th>Qty Diserahkan</th><th>Selisih</th><th>Kondisi</th><th>Keterangan</th></tr></thead>
  <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${f(r[9])}</td><td style="width:90px"><input type="number" min="0" step="1" class="q" data-i="${i}" data-k="${esc(stk(l,'q',r[0]))}" value="${esc(S[stk(l,'q',r[0])])}"></td><td class="n" id="s${i}"></td><td style="min-width:90px">${txt(stk(l,'k',r[0]))}</td><td style="min-width:140px">${txt(stk(l,'t',r[0]))}</td></tr>`).join('')}</tbody>
@@ -745,7 +743,7 @@ function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${isianBA
  <p>${TUTUP.st}</p>${tempatTgl('std|'+l.name+pk(l))}
  <div class="sig">${SIGN_ST.map(sg).join('')}</div>`}
 function opname(l){if(jenis(l)==='st')return serah(l);const x=stat(l);
- const sg=(h,role,dua)=>`<div><div${dua?' class="dua"':''}>${h||'&nbsp;'}</div><div class="sp"></div>${isianBA('n',l,role)}${role==='Internal Audit'?field('n|'+l.name+'|Internal Audit 2'+pk(l),'ketik nama auditor ke-2 (jika ada)'):''}<div>(${role})</div></div>`;
+ const sg=(h,role,dua)=>`<div><div${dua?' class="dua"':''}>${h||'&nbsp;'}</div><div class="sp"></div>${isianBA('n',l,role)}${role==='Internal Audit'?isianAuditor2('n',l):''}<div>(${role})</div></div>`;
  return pilih(l)+kop(l,l.name.startsWith('BK')?l.name:l.label,'BERITA ACARA STOCK OPNAME')+`<table><thead><tr><th rowspan="2">No.</th><th rowspan="2">Kode Barang</th><th rowspan="2">Nama Barang</th><th rowspan="2">Unit</th><th colspan="3">Saldo Akhir</th><th colspan="2">Hasil Opname</th></tr><tr><th>Qty</th><th>Harga Satuan</th><th>Jumlah</th><th>Qty</th><th>Selisih</th></tr></thead>
  <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${f(r[9])}</td><td${tanda(r)}>${f(harga(r))}</td><td class="n">${f(r[10])}</td><td style="width:80px"><input type="number" min="0" step="1" class="q" data-k="${esc(qk(l,r[0]))}" data-i="${i}" value="${esc(S[qk(l,r[0])])}"></td><td class="n" id="s${i}"></td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="4" class="c">Grand Total:</td><td class="n">${f(sum(l.rows,r=>r[9]))}</td><td class="n">${f(sum(l.rows,harga))}</td><td class="n">${f(sum(l.rows,r=>r[10]))}</td><td class="n" id="tq"></td><td class="n" id="ts"></td></tr></tfoot></table>
@@ -773,7 +771,14 @@ const tempatTgl=k=>`<div style="margin-left:auto;width:min(300px,100%);display:f
 const KEPALA_BENGKEL='Hardi';
 // khusus Berita Acara: nama ditampilkan dengan huruf depan kapital; kata yang sudah campuran huruf dibiarkan. Data tersimpan tidak diubah.
 const rapi=n=>String(n||'').trim().replace(/\S+/g,w=>w===w.toUpperCase()||w===w.toLowerCase()?w.toLowerCase().replace(/(^|[.\-(\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):w);
-const namaTtd=(l,r)=>S['h|'+l.name+'|'+r+pk(l)]||(r==='PETUGAS GUDANG BAHAN'?KEPALA_BENGKEL:'');
+// nama HPS tetap terbawa saat data / periode diperbarui; berubah hanya jika diedit.
+// Periode yang belum pernah diisi memakai isian dari periode terbaru sebelumnya.
+const akhirPeriode=p=>{const m=String(p).match(/s\/d (\d{2})-(\w{3})-(\d{4})$/);return m?new Date(+m[3],BLN.indexOf(m[2]),+m[1]).getTime():0};
+function isianHps(sumber,l,k){const kini=sumber[k+pk(l)];if(kini!==undefined)return kini;
+ let hasil='',waktu=-1;
+ Object.keys(sumber).forEach(x=>{if(x!==k&&!x.startsWith(k+'|'))return;const t=akhirPeriode(x===k?ORIG:x.slice(k.length+1));if(t>=waktu){waktu=t;hasil=sumber[x]}});
+ return hasil}
+const namaTtd=(l,r)=>isianHps(S,l,'h|'+l.name+'|'+r)||(r==='PETUGAS GUDANG BAHAN'?KEPALA_BENGKEL:'');
 const judulTtd=r=>r==='PETUGAS GUDANG BAHAN'?'KEPALA BENGKEL':r;
 const samePeriod=()=>D.every(l=>l.period===D[0].period);
 // judul halaman hanya menampilkan tanggal paling bawah (dd/mm/yyyy); laporan tetap memakai periode lengkap
@@ -824,9 +829,11 @@ function specLaporan(l){const t=[3,4,5,6,7,8,9,10].map(i=>sum(l.rows,r=>r[i]));
   body:l.rows.map((r,i)=>[i+1,r[0],r[1],r[2],...r.slice(3,11),'','',r[9]+' Packing']),foot:[H('Grand Total:',4),...t,'','',t[6]+' Packing']}]}}
 // nama tanda tangan berita acara mengikuti laporan HPS tab yang sama (bisa ditimpa dengan mengetik)
 const DARI_HPS={'Petugas THS':'TEKNISI HPS','Koordinator HPS':'KOORDINATOR HPS','Warehouse Sparepart':'PARTMAN','Kepala Bengkel':'PETUGAS GUDANG BAHAN'};
-const namaBA=(awalan,l,role)=>rapi(S[awalan+'|'+l.name+'|'+role+pk(l)])||(DARI_HPS[role]?rapi(namaTtd(l,DARI_HPS[role])):'');
+const isianNama=(awalan,l,role)=>isianHps(S,l,awalan+'|'+l.name+'|'+role);
+const namaBA=(awalan,l,role)=>rapi(isianNama(awalan,l,role))||(DARI_HPS[role]?rapi(namaTtd(l,DARI_HPS[role])):'');
 const isianBA=(awalan,l,role)=>`<input class="nm" data-k="${esc(awalan+'|'+l.name+'|'+role+pk(l))}" value="${esc(namaBA(awalan,l,role))}" placeholder="ketik nama">`;
-const auditor=(awalan,l)=>['Internal Audit','Internal Audit 2'].map(r=>rapi(val(awalan+'|'+l.name+'|'+r+pk(l)))).filter(Boolean);
+const auditor=(awalan,l)=>['Internal Audit','Internal Audit 2'].map(r=>rapi(isianNama(awalan,l,r))).filter(Boolean);
+const isianAuditor2=(awalan,l)=>`<input class="nm" data-k="${esc(awalan+'|'+l.name+'|Internal Audit 2'+pk(l))}" value="${esc(rapi(isianNama(awalan,l,'Internal Audit 2')))}" placeholder="ketik nama auditor ke-2 (jika ada)">`;
 // baris tanda tangan dengan 2 auditor: lima kolom sama lebar; cols = pembagian sel di Excel
 const limaKolom=(baris,cols)=>Object.assign(baris,{rata:true,cols});
 function barisSerah(l){const a=auditor('stn',l),r=SIGN_ST.map(([head,role])=>({head,role,name:role==='Internal Audit'?a[0]||'':namaBA('stn',l,role)}));
