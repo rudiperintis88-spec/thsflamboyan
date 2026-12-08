@@ -53,7 +53,7 @@ td.n{text-align:right;white-space:nowrap}td.c{text-align:center}tfoot td{font-we
 .hps th{background:#0f0}.hps tbody tr:nth-child(even){background:#cfc}.hps td.ubah{background:#ffe08a}.rp{display:flex;justify-content:space-between;gap:8px}
 h2,h3{text-align:center;margin:6px 0}
 input{font:inherit;border:0;background:transparent;width:100%}
-input.q{background:#fff2cc;text-align:right;min-width:64px;border-radius:4px;padding:2px 4px}input.nm{text-align:center;border-bottom:1px dotted #666}
+input.q{background:#fff2cc;text-align:right;min-width:64px;border-radius:4px;padding:2px 4px}input.nm{text-align:center;border-bottom:1px dotted #666}input.tgl-pilih{width:30px;flex:none;border:0;background:none;padding:0;cursor:pointer}input.tgl-pilih::-webkit-datetime-edit{display:none}body.baca input.tgl-pilih{display:none}
 .minus{color:#c00;font-weight:bold}.plus{color:#b36b00;font-weight:bold}
 .bar{background:#2749d6;height:12px;border-radius:6px}a{color:#2749d6;cursor:pointer;font-weight:600}
 .sig{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center;margin-top:18px}.sig .sp{height:60px}.sig .dua{width:calc(200% + 18px)}
@@ -721,8 +721,8 @@ function laporan(l){const t=[3,4,5,6,7,8,9,10].map(i=>sum(l.rows,r=>r[i]));
  return kop(l,l.label)+`<table><thead><tr><th rowspan="2">No.</th><th rowspan="2">Kode Barang</th><th rowspan="2">Nama Barang</th><th rowspan="2">Unit</th>${['Saldo Awal','Pemasukan','Pengeluaran','Saldo Akhir','Instransit'].map(h=>`<th colspan="2">${h}</th>`).join('')}<th rowspan="2">Dus</th></tr><tr>${'<th>Qty</th><th>Jumlah</th>'.repeat(5)}</tr></thead>
  <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>${r.slice(3,11).map(v=>`<td class="n">${f(v)}</td>`).join('')}<td></td><td></td><td class="n">${r[9]} Packing</td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="4" class="c">Grand Total:</td>${t.map(v=>`<td class="n">${f(v)}</td>`).join('')}<td></td><td></td><td class="n">${t[6]} Packing</td></tr></tfoot></table>`}
-const TUTUP={so:'Demikian Berita Acara Stock Opname ini dibuat berdasarkan hasil pemeriksaan fisik dengan keadaan yang sebenarnya, untuk dipergunakan sebagaimana mestinya.',
- st:'Demikian Berita Acara Serah Terima ini dibuat dengan sebenarnya. Barang tersebut di atas telah diserahkan dan diterima sesuai jumlah dan kondisi yang tercantum, dan sejak tanggal serah terima menjadi tanggung jawab pihak penerima, untuk dipergunakan sebagaimana mestinya.'};
+const TUTUP={so:'Demikian Berita Acara Stock Opname ini dibuat berdasarkan hasil pemeriksaan fisik dengan keadaan yang sebenarnya. Berita Acara ini dapat dipergunakan sebagaimana mestinya.',
+ st:'Demikian Berita Acara Serah Terima ini dibuat dengan sebenarnya. Barang tersebut di atas telah diserahkan dan diterima sesuai jumlah dan kondisi yang tercantum, dan sejak tanggal serah terima menjadi tanggung jawab pihak penerima. Berita Acara ini dapat dipergunakan sebagaimana mestinya.'};
 const jenis=l=>S['j|'+l.name+pk(l)]==='st'?'st':'so';
 const stk=(l,kol,code)=>'st'+kol+'|'+l.name+'|'+code+pk(l);
 const SIGN_ST=[['Yang Menyerahkan,','Pihak Pertama'],['Yang Menerima,','Pihak Kedua'],['Mengetahui,','Kepala Bengkel'],['Disaksikan,','Internal Audit']];
@@ -766,7 +766,7 @@ const hariIni=()=>{const d=new Date();return tglPanjang(d.getDate(),d.getMonth()
 const tglUpd=l=>String(S['u|'+l.name+pk(l)]||'').replace(/^\s*update\s*:?\s*/i,'').replace(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/,(x,d,m,y)=>m>=1&&m<=12?tglPanjang(d,+m,y):x)||hariIni();
 // "Medan," tetap; yang diketik hanya tanggalnya (04/12/2026 ditampilkan 04 Desember 2026)
 const tglMedan=k=>String(S[k]||'').replace(/^\s*medan\s*,?\s*(tanggal\s*:?\s*)?/i,'').replace(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/,(x,d,m,y)=>m>=1&&m<=12?tglPanjang(d,+m,y):x);
-const tempatTgl=k=>`<div style="margin-left:auto;width:min(300px,100%);display:flex;align-items:center;gap:6px"><span style="white-space:nowrap">Medan,</span><input class="nm" data-k="${esc(k)}" value="${esc(tglMedan(k))}" placeholder="ketik tanggal" aria-label="Tanggal berita acara" style="flex:1;min-width:0"></div>`;
+const tempatTgl=k=>`<div style="margin-left:auto;width:min(300px,100%);display:flex;align-items:center;gap:6px"><span style="white-space:nowrap">Medan,</span><input class="nm" data-k="${esc(k)}" value="${esc(tglMedan(k))}" placeholder="ketik tanggal" aria-label="Tanggal berita acara" style="flex:1;min-width:0"><input type="date" class="tgl-pilih" title="Pilih tanggal" aria-label="Pilih tanggal"></div>`;
 // nama Kepala Bengkel terisi otomatis; bisa diganti dengan mengetik nama lain
 const KEPALA_BENGKEL='Hardi';
 // khusus Berita Acara: nama ditampilkan dengan huruf depan kapital; kata yang sudah campuran huruf dibiarkan. Data tersimpan tidak diubah.
@@ -812,6 +812,9 @@ function render(){
 document.addEventListener('click',e=>{const t=e.target;
  if(t.dataset.go!==undefined){loc=Number(t.dataset.go);render()}else if(t.id==='isiSemua')isiQty(true);else if(t.id==='kosongSemua')isiQty(false);else if(t.dataset.j){S['j|'+D[loc].name+pk(D[loc])]=t.dataset.j;save();render()}else if(t.dataset.v){view=t.dataset.v;render()}else if(t.id==='rl')load();else if(t.id==='xp'&&bolehPDF())run(t,exportPDF);else if(t.id==='xx'&&peran==='master')run(t,exportExcel);
  else if(t.id==='bk'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='cadangan-opname-THS-Flamboyan.json';a.click()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('tgl-pilih'))return;
+ const m=t.value.match(/^(\d{4})-(\d{2})-(\d{2})$/),x=t.parentElement.querySelector('input.nm');if(!m||!x||x.readOnly)return;
+ x.value=tglPanjang(+m[3],+m[2],+m[1]);x.dispatchEvent(new Event('input',{bubbles:true}))});
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||!bolehIsi(t.dataset.k))return;S[t.dataset.k]=t.value;save(t.dataset.k);if(t.dataset.i!==undefined){upd(D[loc]);$('top').innerHTML=ringkas()}});
 document.addEventListener('change',async e=>{if(peran!=='master'||e.target.id!=='rs'||!e.target.files[0])return;
  try{const m=JSON.parse(await e.target.files[0].text());Object.assign(S,m);save();Object.keys(m).forEach(antrekan);render()}catch(x){alert('File cadangan tidak bisa dibaca')}});
