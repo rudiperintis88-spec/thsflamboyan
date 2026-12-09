@@ -725,7 +725,7 @@ const TUTUP={so:'Demikian Berita Acara Stock Opname ini dibuat berdasarkan hasil
  st:'Demikian Berita Acara Serah Terima ini dibuat dengan sebenarnya. Barang tersebut di atas telah diserahkan dan diterima sesuai jumlah dan kondisi yang tercantum, dan sejak tanggal serah terima menjadi tanggung jawab pihak penerima. Berita Acara ini dapat dipergunakan sebagaimana mestinya.'};
 const jenis=l=>S['j|'+l.name+pk(l)]==='st'?'st':'so';
 const stk=(l,kol,code)=>'st'+kol+'|'+l.name+'|'+code+pk(l);
-const SIGN_ST=[['Disaksikan,','Internal Audit'],['Mengetahui,','Kepala Bengkel'],['Yang Menyerahkan,','Pihak Pertama'],['Yang Menerima,','Pihak Kedua']];
+const SIGN_ST=[['Diperiksa Oleh :','Internal Audit'],['Disetujui Oleh :','Kepala Administrasi'],['Diketahui Oleh :','Kepala Bengkel'],['Diserahkan Oleh :','Pihak Pertama'],['Diterima Oleh :','Pihak Kedua']];
 const pilih=l=>`<div class="noprint sub" style="margin-bottom:14px">Jenis berita acara: ${[['so','Stock Opname'],['st','Serah Terima']].map(([k,t])=>`<button data-j="${k}" class="${jenis(l)===k?'on':''}">${t}</button>`).join('')}${peran==='master'?'<span style="flex:1"></span><button id="isiSemua">Isi semua sesuai sistem</button><button id="kosongSemua">Kosongkan semua</button>':''}</div>`;
 function isiQty(isi){const l=D[loc];if(peran!=='master'||!l)return;
  const st=jenis(l)==='st',key=r=>st?stk(l,'q',r[0]):qk(l,r[0]),nilai=r=>isi?String(r[9]):'';
@@ -741,7 +741,7 @@ function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${isianBA
  <tfoot><tr><td colspan="4" class="c">Grand Total:</td><td class="n">${f(sum(l.rows,r=>r[9]))}</td><td class="n" id="tq"></td><td class="n" id="ts"></td><td></td><td></td></tr></tfoot></table>
  <p style="margin-bottom:4px">Penjelasan selisih (jika ada):</p><textarea data-k="${esc('stx|'+l.name+pk(l))}" rows="3" style="width:100%;font:inherit">${esc(S['stx|'+l.name+pk(l)])}</textarea>
  <p>${TUTUP.st}</p>${tempatTgl('std|'+l.name+pk(l),true)}
- <div class="sig">${SIGN_ST.map(sg).join('')}</div>`}
+ <div class="sig" style="grid-template-columns:repeat(5,1fr)">${SIGN_ST.map(sg).join('')}</div>`}
 function opname(l){if(jenis(l)==='st')return serah(l);const x=stat(l);
  const sg=(h,role,dua)=>`<div><div${dua?' class="dua"':''}>${h||'&nbsp;'}</div><div class="sp"></div>${isianBA('n',l,role)}${role==='Internal Audit'?isianAuditor2('n',l):''}<div>(${role})</div></div>`;
  return pilih(l)+kop(l,l.name.startsWith('BK')?l.name:l.label,'BERITA ACARA STOCK OPNAME')+`<table><thead><tr><th rowspan="2">No.</th><th rowspan="2">Kode Barang</th><th rowspan="2">Nama Barang</th><th rowspan="2">Unit</th><th colspan="3">Saldo Akhir</th><th colspan="2">Hasil Opname</th></tr><tr><th>Qty</th><th>Harga Satuan</th><th>Jumlah</th><th>Qty</th><th>Selisih</th></tr></thead>
@@ -840,8 +840,8 @@ const isianAuditor2=(awalan,l)=>`<input class="nm" data-k="${esc(awalan+'|'+l.na
 // baris tanda tangan dengan 2 auditor: lima kolom sama lebar; cols = pembagian sel di Excel
 const limaKolom=(baris,cols)=>Object.assign(baris,{rata:true,cols});
 function barisSerah(l){const a=auditor('stn',l),r=SIGN_ST.map(([head,role])=>({head,role,name:role==='Internal Audit'?a[0]||'':namaBA('stn',l,role)}));
- if(a.length<2)return r;const i=r.findIndex(x=>x.role==='Internal Audit');r[i].dua=true;r.splice(i+1,0,{head:'',role:'Internal Audit',name:a[1],ikut:true});
- return limaKolom(r,[[1,2],[3,3],[4,6],[7,7],[8,9]])}
+ if(a.length<2)return limaKolom(r,[[1,2],[3,3],[4,6],[7,8],[9,9]]);const i=r.findIndex(x=>x.role==='Internal Audit');r[i].dua=true;r.splice(i+1,0,{head:'',role:'Internal Audit',name:a[1],ikut:true});
+ return limaKolom(r,[[1,2],[3,3],[4,5],[6,6],[7,8],[9,9]])}
 function barisOpname(l){const a=auditor('n',l),sg=(head,role,dua)=>({head,role,dua,name:namaBA('n',l,role)});
  const r=[{head:'Diaudit Oleh :',role:'Internal Audit',name:a[0]||''},sg('Diketahui Oleh :','Kepala Bengkel',true),sg('','Administrasi Head'),l.name.startsWith('BK')?sg('Diterima Oleh :','Petugas THS'):sg('Diperiksa Oleh :','Warehouse Sparepart')];
  if(a.length<2)return r;r[0].dua=true;r.splice(1,0,{head:'',role:'Internal Audit',name:a[1],ikut:true});
