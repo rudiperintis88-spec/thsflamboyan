@@ -734,7 +734,7 @@ function isiQty(isi){const l=D[loc];if(peran!=='master'||!l)return;
  if(sudah&&!confirm(sudah+' isian qty '+l.name+' yang sudah ada akan '+(isi?'diganti sesuai sistem':'dihapus')+'. Lanjutkan?'))return;
  ubah.forEach(r=>{S[key(r)]=nilai(r);save(key(r))});render()}
 const stData=l=>l.rows.map(r=>{const v=S[stk(l,'q',r[0])],q=v===undefined||v===''?null:Number(v);return{r,q,d:q===null?null:q-r[9],kondisi:S[stk(l,'k',r[0])]||'',ket:S[stk(l,'t',r[0])]||''}});
-function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${isianBA('stn',l,role)}${role==='Internal Audit'?isianAuditor2('stn',l):''}<div>(${role})</div></div>`;
+function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${isianBA('stn',l,role)}${role==='Internal Audit'?isianAuditor2('stn',l):''}${/^Pihak /.test(role)?isianLabel(l,role):`<div>(${role})</div>`}</div>`;
  const txt=(k,i)=>`<input data-k="${esc(k)}" value="${esc(S[k])}">`;
  return pilih(l)+kop(l,l.name.startsWith('BK')?l.name:l.label,'BERITA ACARA SERAH TERIMA')+`<table><thead><tr><th>No.</th><th>Kode Barang</th><th>Nama Barang</th><th>Unit</th><th>Qty Sistem</th><th>Qty Diserahkan</th><th>Selisih</th><th>Kondisi</th><th>Keterangan</th></tr></thead>
  <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${f(r[9])}</td><td style="width:90px"><input type="number" min="0" step="1" class="q" data-i="${i}" data-k="${esc(stk(l,'q',r[0]))}" value="${esc(S[stk(l,'q',r[0])])}"></td><td class="n" id="s${i}"></td><td style="min-width:90px">${txt(stk(l,'k',r[0]))}</td><td style="min-width:140px">${txt(stk(l,'t',r[0]))}</td></tr>`).join('')}</tbody>
@@ -835,11 +835,13 @@ const DARI_HPS={'Petugas THS':'TEKNISI HPS','Koordinator HPS':'KOORDINATOR HPS',
 const isianNama=(awalan,l,role)=>isianHps(S,l,awalan+'|'+l.name+'|'+role);
 const namaBA=(awalan,l,role)=>rapi(isianNama(awalan,l,role))||(DARI_HPS[role]?rapi(namaTtd(l,DARI_HPS[role])):'');
 const isianBA=(awalan,l,role)=>`<input class="nm" data-k="${esc(awalan+'|'+l.name+'|'+role+pk(l))}" value="${esc(namaBA(awalan,l,role))}" placeholder="ketik nama">`;
+const labelST=(l,role)=>(isianNama('stn',l,'Label '+role)||'').trim()||role;
+const isianLabel=(l,role)=>`<div>(<input class="nm lbl" style="width:calc(100% - 14px);border-bottom:1px dotted #666" data-k="${esc('stn|'+l.name+'|Label '+role+pk(l))}" value="${esc(labelST(l,role))}" placeholder="${role}">)</div>`;
 const auditor=(awalan,l)=>['Internal Audit','Internal Audit 2'].map(r=>rapi(isianNama(awalan,l,r))).filter(Boolean);
 const isianAuditor2=(awalan,l)=>`<input class="nm" data-k="${esc(awalan+'|'+l.name+'|Internal Audit 2'+pk(l))}" value="${esc(rapi(isianNama(awalan,l,'Internal Audit 2')))}" placeholder="ketik nama auditor ke-2 (jika ada)">`;
 // baris tanda tangan dengan 2 auditor: lima kolom sama lebar; cols = pembagian sel di Excel
 const limaKolom=(baris,cols)=>Object.assign(baris,{rata:true,cols});
-function barisSerah(l){const a=auditor('stn',l),r=SIGN_ST.map(([head,role])=>({head,role,name:role==='Internal Audit'?a[0]||'':namaBA('stn',l,role)}));
+function barisSerah(l){const a=auditor('stn',l),r=SIGN_ST.map(([head,role])=>({head,role,name:role==='Internal Audit'?a[0]||'':namaBA('stn',l,role),label:/^Pihak /.test(role)?labelST(l,role):role}));
  if(a.length<2)return limaKolom(r,[[1,2],[3,3],[4,6],[7,8],[9,9]]);const i=r.findIndex(x=>x.role==='Internal Audit');r[i].dua=true;r.splice(i+1,0,{head:'',role:'Internal Audit',name:a[1],ikut:true});
  return limaKolom(r,[[1,2],[3,3],[4,5],[6,6],[7,8],[9,9]])}
 function barisOpname(l){const a=auditor('n',l),sg=(head,role,dua)=>({head,role,dua,name:namaBA('n',l,role)});
@@ -909,7 +911,7 @@ function halaman(doc,sp){
  const span=c=>{const x=a=>M+sum(sp.widths.slice(0,a),w=>w)/total*(W-2*M);return[x(c[0]-1),x(c[1])]};
  if(sp.note){need(70);doc.setFontSize(8);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(sp.note,W-2*M);doc.text(t,M,y);y+=t.length*4+2;
   if(sp.dateKiri)text(sp.date,M,8,false,'left');else text(sp.date,W-M,8,false,'right');y+=6;
-  sp.signs.forEach(row=>{need(28);const y0=y,lebar=(W-2*M)/row.length,kol=i=>row.rata?[M+i*lebar,M+(i+1)*lebar]:span((row.cols||sp.cols)[i]);row.forEach((s,i)=>{if(!s)return;const[a,b]=kol(i),m=(a+b)/2;y=y0;let mj=m;if(s.dua){const[c,d]=kol(i+1);mj=(m+(c+d)/2)/2}text(s.head,mj,8,false,'center');y=y0+18;text(s.name||'',m,8,false,'center');doc.setLineWidth(.15);doc.setLineDashPattern([.4,.6],0);doc.line(a+2,y+1.2,b-2,y+1.2);doc.setLineDashPattern([],0);y+=5;if(!s.ikut){let mr=m;if(s.dua&&s.role==='Internal Audit'){const[c,d]=kol(i+1);mr=(m+(c+d)/2)/2}text('('+s.role+')',mr,8,false,'center')}});y=y0+29})}
+  sp.signs.forEach(row=>{need(28);const y0=y,lebar=(W-2*M)/row.length,kol=i=>row.rata?[M+i*lebar,M+(i+1)*lebar]:span((row.cols||sp.cols)[i]);row.forEach((s,i)=>{if(!s)return;const[a,b]=kol(i),m=(a+b)/2;y=y0;let mj=m;if(s.dua){const[c,d]=kol(i+1);mj=(m+(c+d)/2)/2}text(s.head,mj,8,false,'center');y=y0+18;text(s.name||'',m,8,false,'center');y+=5;if(!s.ikut){let mr=m;if(s.dua&&s.role==='Internal Audit'){const[c,d]=kol(i+1);mr=(m+(c+d)/2)/2}text('('+(s.label||s.role)+')',mr,8,false,'center')}});y=y0+29})}
  if(sp.boxed){need(36);sp.signs[0].forEach((s,i)=>{const[a,b]=span(sp.cols[i]),y0=y;doc.setLineWidth(.15);doc.rect(a,y0,b-a,6);doc.rect(a,y0+6,b-a,18);doc.rect(a,y0+24,b-a,6);
    y=y0+4;text(s.head,(a+b)/2,7.5,true,'center');y=y0+28;text(s.name,(a+b)/2,7.5,true,'center');y=y0});y+=34;text(sp.after,W-M,7.5,false,'right')}}
 function addSheet(wb,sp,name){
@@ -939,7 +941,7 @@ function addSheet(wb,sp,name){
   r++});
  const g=(i)=>sp.cols[i];
  if(sp.note){put(r,1,n,sp.note,{wrap:true});ws.getRow(r).height=sp.sheet==='SerahTerima'?80:30;r+=2;if(sp.dateKiri)put(r,1,n,sp.date,{align:'left'});else put(r,g(2)[0],n,sp.date,{align:'center'});r+=2;
-  sp.signs.forEach(row=>{const g=i=>(row.cols||sp.cols)[i],kecil=c=>{if(row.cols)c.alignment={horizontal:'center',vertical:'middle',shrinkToFit:true}};row.forEach((s,i)=>{if(!s)return;const[a,b]=g(i);if(s.head)put(r,a,s.dua?g(i+1)[1]:b,s.head,{align:'center'});kecil(put(r+4,a,b,s.name||null,{align:'center'}));for(let cc=a;cc<=b;cc++)ws.getCell(r+4,cc).border={bottom:{style:'dotted'}};if(!s.ikut)kecil(put(r+5,a,s.dua&&s.role==='Internal Audit'?g(i+1)[1]:b,'('+s.role+')',{align:'center'}))});r+=8})}
+  sp.signs.forEach(row=>{const g=i=>(row.cols||sp.cols)[i],kecil=c=>{if(row.cols)c.alignment={horizontal:'center',vertical:'middle',shrinkToFit:true}};row.forEach((s,i)=>{if(!s)return;const[a,b]=g(i);if(s.head)put(r,a,s.dua?g(i+1)[1]:b,s.head,{align:'center'});kecil(put(r+4,a,b,s.name||null,{align:'center'}));if(!s.ikut)kecil(put(r+5,a,s.dua&&s.role==='Internal Audit'?g(i+1)[1]:b,'('+(s.label||s.role)+')',{align:'center'}))});r+=8})}
  if(sp.boxed){sp.signs[0].forEach((s,i)=>{const[a,b]=g(i);put(r,a,b,s.head,{box:true,bold:true,align:'center'});put(r+1,a,b,null,{box:true,r2:r+4});put(r+5,a,b,s.name||null,{box:true,bold:true,align:'center'})});
   put(r+6,5,n,sp.after,{align:'right'})}}
 async function exportExcel(){const wb=new ExcelJS.Workbook();
