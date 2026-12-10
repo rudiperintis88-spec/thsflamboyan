@@ -765,7 +765,7 @@ const hariIni=()=>{const d=new Date();return tglPanjang(d.getDate(),d.getMonth()
 // isian lama berbentuk 04/12/2026 ikut ditampilkan sebagai 04 Desember 2026
 const tglUpd=l=>String(S['u|'+l.name+pk(l)]||'').replace(/^\s*update\s*:?\s*/i,'').replace(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/,(x,d,m,y)=>m>=1&&m<=12?tglPanjang(d,+m,y):x)||hariIni();
 // "Medan," tetap; yang diketik hanya tanggalnya (04/12/2026 ditampilkan 04 Desember 2026)
-const tglMedan=k=>String(S[k]||'').replace(/^\s*medan\s*,?\s*(tanggal\s*:?\s*)?/i,'').replace(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/,(x,d,m,y)=>m>=1&&m<=12?tglPanjang(d,+m,y):x);
+const tglMedan=k=>String(S[k]||'').replace(/^\s*medan\s*,?\s*(tanggal\s*:?\s*)?/i,'').replace(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/,(x,d,m,y)=>m>=1&&m<=12?tglPanjang(d,+m,y):x)||hariIni();
 const tempatTgl=(k,kiri)=>`<div style="${kiri?'':'margin-left:auto;'}width:min(300px,100%);display:flex;align-items:center;gap:6px"><span style="white-space:nowrap">Medan,</span><input class="nm" data-k="${esc(k)}" value="${esc(tglMedan(k))}" placeholder="ketik tanggal" aria-label="Tanggal berita acara" style="flex:1;min-width:0"><input type="date" class="tgl-pilih" title="Pilih tanggal" aria-label="Pilih tanggal"></div>`;
 // nama Kepala Bengkel terisi otomatis; bisa diganti dengan mengetik nama lain
 const KEPALA_BENGKEL='Hardi';
@@ -853,7 +853,7 @@ function specSerah(l){const a=stData(l),isi=a.filter(x=>x.q!==null),alasan=val('
  blocks:[{head:[['No.','Kode Barang','Nama Barang','Unit','Qty Sistem','Qty Diserahkan','Selisih','Kondisi','Keterangan']],
   body:a.map((x,i)=>[i+1,x.r[0],x.r[1],x.r[2],x.r[9],x.q===null?'':x.q,x.d===null?'':x.d,x.kondisi,x.ket]),
   foot:[H('Grand Total:',4),sum(l.rows,r=>r[9]),isi.length?sum(isi,x=>x.q):'',isi.length?sum(isi,x=>x.d):'','','']}],
- note:'Penjelasan selisih: '+(alasan||'-')+'\n\n'+TUTUP.st+(isi.length<a.length?` (Diisi ${isi.length} dari ${a.length} item.)`:''),
+ note:(String(alasan||'').trim()?'Penjelasan selisih: '+alasan+'\n\n':'')+TUTUP.st+(isi.length<a.length?` (Diisi ${isi.length} dari ${a.length} item.)`:''),
  date:'Medan, '+(tglMedan('std|'+l.name+pk(l))||'......................... 2026'),dateKiri:true,cols:[[1,2],[3,3],[4,6],[7,9]],
  signs:[barisSerah(l)]}}
 function specOpname(l){if(jenis(l)==='st')return specSerah(l);const x=stat(l);
